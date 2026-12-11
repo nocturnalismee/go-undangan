@@ -1,0 +1,69 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+app.go-undangan.id/includes/config.php
+app.go-undangan.id/includes/config.prod.php
+**/*credentials*
+**/*secret*
+
+# User uploads and locally generated media; preserve access-control files
+app.go-undangan.id/uploads/**
+!app.go-undangan.id/uploads/.htaccess
+!app.go-undangan.id/uploads/**/.htaccess
+
+# Local databases, exports, backups, and logs
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.old
+*.orig
+*.log
+error_log
+
+# Runtime/cache/temp data
+.cache/
+.tmp/
+tmp/
+temp/
+cache/
+app.go-undangan.id/_cache/
+app.go-undangan.id/cache/
+app.go-undangan.id/tmp/
+app.go-undangan.id/temp/
+go-undangan.id/_cache/**
+!go-undangan.id/_cache/.htaccess
+.trail/cache/
+
+# Dependencies and generated build output
+/vendor/
+app.go-undangan.id/vendor/
+rewrite/vendor/
+node_modules/
+public/build/
+public/hot
+rewrite/public/build/
+rewrite/public/hot
+dist/
+build/
+coverage/
+
+# Local editor, OS, and deployment metadata
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.ftpquota
+.deploy-rev
+.claude/settings.local.json
+.cursor/mcp.json
+.claude/
+.cursor/
+.trail/hook.cjs
+.trail/statusline.cjs
+
