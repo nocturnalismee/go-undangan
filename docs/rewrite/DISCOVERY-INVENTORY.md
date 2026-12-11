@@ -24,7 +24,7 @@ The application is served from `app.go-undangan.id/`. Root `.htaccess` is the ro
 | `/studio-asset.php?o=...` | Serves a replaced built-in template asset when an override exists |
 | `/cron/*.php` | Billing reminders and webhook delivery; direct HTTP path is blocked by root rules, so operational invocation needs confirmation against current deployment configuration |
 
-Slug resolver allows 1–60 lowercase alphanumeric/underscore/hyphen characters with alphanumeric first/last characters. Reserved system paths are excluded before the slug rewrite. `index.php` handles invitation lifecycle/slug resolution; redirects are represented by `slug_redirects`. `demo.php`, invoice, booking, admin, and catalog are direct PHP entry points.
+Slug resolver allows 2–60 lowercase alphanumeric/underscore/hyphen characters with alphanumeric first/last characters. Reserved system paths are excluded before the slug rewrite. `index.php` handles invitation lifecycle/slug resolution; redirects are represented by `slug_redirects`. `demo.php`, invoice, booking, admin, and catalog are direct PHP entry points. See [ROUTE-COMPATIBILITY.md](ROUTE-COMPATIBILITY.md) for public URL/query/redirect and observed response-code details.
 
 ### URL / compatibility surface to preserve or explicitly retire
 
