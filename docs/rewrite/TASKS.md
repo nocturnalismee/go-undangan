@@ -22,7 +22,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 
 ## 1 — Foundation
 
-- [ ] **BASE-18 P0** Tetapkan pola vertical slice: domain/request-response contracts, ownership/policy, schema/service, UI states, dan acceptance checklist per capability.
+- [x] **BASE-18 P0** Tetapkan pola vertical slice: domain/request-response contracts, ownership/policy, schema/service, UI states, dan acceptance checklist per capability.
 - [ ] **BASE-01 P0** Bootstrap Laravel 13/MySQL/environments/secrets.
 - [x] **BASE-02 P0** Setup Vue 3 + Inertia 3 + TypeScript + Vite.
 - [ ] **BASE-03 P0** Blade SSR public layouts.
