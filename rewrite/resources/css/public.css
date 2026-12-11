@@ -137,7 +137,11 @@ a:hover {
     overflow: hidden;
     text-align: center;
     background:
-        radial-gradient(circle at 50% 31%, color-mix(in srgb, var(--gu-accent) 17%, transparent) 0 13rem, transparent 13.1rem),
+        radial-gradient(
+            circle at 50% 31%,
+            color-mix(in srgb, var(--gu-accent) 17%, transparent) 0 13rem,
+            transparent 13.1rem
+        ),
         linear-gradient(180deg, var(--gu-canvas), var(--gu-surface));
 }
 

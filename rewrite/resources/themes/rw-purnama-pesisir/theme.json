@@ -1,23 +1,27 @@
 {
-  "key": "rw-purnama-pesisir",
-  "display_name": "Purnama Pesisir",
-  "version": 1,
-  "extends": null,
-  "preview": "preview.svg",
-  "assets": {},
-  "sections": ["cover", "couple", "family", "events", "closing", "footer"],
-  "options": {
-    "show_family": {"type": "boolean", "default": true},
-    "event_layout": {"type": "select", "default": "stacked", "values": ["stacked", "paired"]}
-  },
-  "tokens": {
-    "color.background": "#f3efe6",
-    "color.surface": "#fffdf8",
-    "color.ink": "#263f40",
-    "color.accent": "#b7664f",
-    "color.muted": "#64736f",
-    "font.display": "Georgia, 'Times New Roman', serif",
-    "font.body": "system-ui, sans-serif",
-    "space.section": "clamp(3.5rem, 10vw, 7rem)"
-  }
+    "key": "rw-purnama-pesisir",
+    "display_name": "Purnama Pesisir",
+    "version": 1,
+    "extends": null,
+    "preview": "preview.svg",
+    "assets": {},
+    "sections": ["cover", "couple", "family", "events", "closing", "footer"],
+    "options": {
+        "show_family": { "type": "boolean", "default": true },
+        "event_layout": {
+            "type": "select",
+            "default": "stacked",
+            "values": ["stacked", "paired"]
+        }
+    },
+    "tokens": {
+        "color.background": "#f3efe6",
+        "color.surface": "#fffdf8",
+        "color.ink": "#263f40",
+        "color.accent": "#b7664f",
+        "color.muted": "#64736f",
+        "font.display": "Georgia, 'Times New Roman', serif",
+        "font.body": "system-ui, sans-serif",
+        "space.section": "clamp(3.5rem, 10vw, 7rem)"
+    }
 }
