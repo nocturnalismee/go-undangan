@@ -4,8 +4,12 @@ namespace App\Actions\Fortify;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Models\Tenant;
 use App\Models\User;
+use App\UserRole;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
@@ -24,10 +28,25 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return User::create([
-            'name' => $input['name'],
-            'email' => $input['email'],
-            'password' => $input['password'],
-        ]);
+        return DB::transaction(function () use ($input): User {
+            $tenantName = trim($input['name']);
+            $slugPrefix = Str::limit(Str::slug($tenantName) ?: 'client', 68, '');
+
+            $tenant = Tenant::create([
+                'name' => $tenantName,
+                'slug' => $slugPrefix.'-'.Str::lower(Str::random(8)),
+            ]);
+
+            $user = User::create([
+                'name' => $input['name'],
+                'email' => $input['email'],
+                'password' => $input['password'],
+            ]);
+
+            $user->tenant()->associate($tenant);
+            $user->forceFill(['role' => UserRole::Client])->save();
+
+            return $user;
+        });
     }
 }
