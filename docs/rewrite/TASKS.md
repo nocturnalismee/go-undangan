@@ -26,7 +26,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [ ] **BASE-01 P0** Bootstrap Laravel 13/MySQL/environments/secrets.
 - [x] **BASE-02 P0** Setup Vue 3 + Inertia 3 + TypeScript + Vite.
 - [x] **BASE-03 P0** Blade SSR public layouts.
-- [ ] **BASE-04 P0** Domain modules dan coding conventions.
+- [x] **BASE-04 P0** Domain modules dan coding conventions.
 - [x] **BASE-05 P0** Session/auth lifecycle, CSRF, rate limits, errors.
 - [ ] **BASE-06 P0** Roles, policies, tenant resolver/context.
 - [x] **BASE-07 P0** Audit trail dan safe logging.
