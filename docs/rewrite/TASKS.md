@@ -35,7 +35,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [ ] **BASE-16 P1** Tetapkan pipeline ikon/SVG: optimasi file, sanitasi sebelum penggunaan/upload, dan metadata sumber/lisensi.
 - [x] **BASE-09 P0** Laravel migrations dari schema kosong, factories, fixture sintetis, seed referensi idempotent, schema rules.
 - [x] **BASE-15 P0** Buat bootstrap superadmin satu kali yang aman tanpa kredensial default; verifikasi seed dapat dijalankan ulang.
-- [ ] **BASE-10 P0** CI checks: tests, static/format, theme validation, build, dependency review, artifact.
+- [x] **BASE-10 P0** CI checks: tests, static/format, theme validation, build, dependency review, artifact.
 - [ ] **BASE-11 P0** Staging cPanel deployment dan verify private files/source tidak public.
 - [ ] **BASE-12 P0** Backup/restore, release, cron, logs, rollback, smoke runbook.
 - [ ] **BASE-13 P1** Tambahkan Anime.js v4 via modular imports dan shared adapter; catat bundle impact serta kapan memakai CSS/WAAPI.
