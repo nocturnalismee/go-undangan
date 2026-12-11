@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\StoredAsset;
 use App\Models\Tenant;
+use App\Policies\StoredAssetPolicy;
 use App\Policies\TenantPolicy;
 use App\Support\TenantContext;
 use Carbon\CarbonImmutable;
@@ -28,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Tenant::class, TenantPolicy::class);
+        Gate::policy(StoredAsset::class, StoredAssetPolicy::class);
 
         $this->configureDefaults();
     }

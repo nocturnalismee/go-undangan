@@ -30,8 +30,8 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [x] **BASE-05 P0** Session/auth lifecycle, CSRF, rate limits, errors.
 - [ ] **BASE-06 P0** Roles, policies, tenant resolver/context.
 - [x] **BASE-07 P0** Audit trail dan safe logging.
-- [ ] **BASE-08 P0** Public/private filesystems, upload policy, URL mapping.
-- [ ] **BASE-17 P1** Laravel Filesystem abstraction dengan local persistent default, S3-compatible disk config, storage URL service, dan database reference disk/key.
+- [x] **BASE-08 P0** Public/private filesystems, upload policy, URL mapping.
+- [x] **BASE-17 P1** Laravel Filesystem abstraction dengan local persistent default, S3-compatible disk config, storage URL service, dan database reference disk/key.
 - [ ] **BASE-16 P1** Tetapkan pipeline ikon/SVG: optimasi file, sanitasi sebelum penggunaan/upload, dan metadata sumber/lisensi.
 - [ ] **BASE-09 P0** Laravel migrations dari schema kosong, factories, fixture sintetis, seed referensi idempotent, schema rules.
 - [x] **BASE-15 P0** Buat bootstrap superadmin satu kali yang aman tanpa kredensial default; verifikasi seed dapat dijalankan ulang.
