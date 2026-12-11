@@ -39,7 +39,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [ ] **BASE-11 P0** Staging cPanel deployment dan verify private files/source tidak public.
 - [ ] **BASE-12 P0** Backup/restore, release, cron, logs, rollback, smoke runbook.
 - [x] **BASE-13 P1** Tambahkan Anime.js v4 via modular imports dan shared adapter; catat bundle impact serta kapan memakai CSS/WAAPI.
-- [ ] **BASE-14 P1** Implementasikan motion lifecycle: reduced-motion fallback, cleanup, visibility/off-screen pause, static rendering, lazy loading dekorasi.
+- [x] **BASE-14 P1** Implementasikan motion lifecycle: reduced-motion fallback, cleanup, visibility/off-screen pause, static rendering, lazy loading dekorasi.
 
 **Done:** repeatable staging deploy; auth/policy works; direct cross-tenant requests denied.
 

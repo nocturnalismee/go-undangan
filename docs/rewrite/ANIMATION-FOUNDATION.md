@@ -6,7 +6,13 @@ The frontend pins Anime.js `^4.5.0` in `rewrite/package.json` and the lockfile. 
 
 `rewrite/resources/js/lib/motion.ts` imports only `animate` from `animejs/animation` and `createScope` from `animejs/scope`. It exposes a root-scoped setup callback, disables motion for `prefers-reduced-motion: reduce` or an explicit static option, scopes animations created later through its `animate` wrapper, and returns cleanup via `scope.revert()`. Setup may return cleanup for its own event listeners. Anime.js documents module subpaths and batched scope reversion in [Module imports](https://animejs.com/documentation/getting-started/module-imports), [Scope](https://animejs.com/documentation/scope), and [Scope `revert()`](https://animejs.com/documentation/scope/scope-methods/revert).
 
-Create the motion scope from a client lifecycle hook and return its cleanup from that hook. Do not create animations during SSR or outside the shared adapter. Off-screen pausing and lazy decoration loading are covered separately by BASE-14.
+Create the motion scope from a client lifecycle hook and return its cleanup from that hook. Do not create animations during SSR or outside the shared adapter.
+
+## Motion lifecycle
+
+`createMotionScope()` pauses unfinished animations while its root is outside the viewport or the document is hidden, resumes them when visible, and disconnects its observer/listener when reverted. `observeLazyDecorations()` calls a loader near the viewport and passes `static` when reduced motion is preferred or `IntersectionObserver` is unavailable. If the preference changes to reduced while decorations are pending, they are loaded in static mode. A loader may return cleanup, which runs in reverse order when the component unmounts. Existing reduced-motion scopes are reverted by Anime.js when the media query changes.
+
+Keep decorative DOM content meaningful and visible without JavaScript. Use the lazy loader only for optional visual assets; do not gate invitation text, navigation, RSVP controls, or other interaction behind it. The helper returns cleanup so a component can disconnect it on unmount.
 
 ## Use CSS, WAAPI, or Anime.js
 
@@ -16,7 +22,7 @@ Create the motion scope from a client lifecycle hook and return its cleanup from
 | Web Animations API | A small one-off keyframe effect that needs play/pause/cancel controls without a multi-step timeline or Anime.js orchestration. |
 | Anime.js adapter | Sequenced or staggered multi-element motion, timeline coordination, or interactive motion that needs a scoped lifecycle and cleanup. |
 
-Keep interaction and content readable when motion is disabled. Avoid `transition: all`; use the smallest property set that expresses the change. Defer scroll-linked timelines and decoration lifecycle work to BASE-14.
+Keep interaction and content readable when motion is disabled. Avoid `transition: all`; use the smallest property set that expresses the change. Prefer CSS/WAAPI for work that should continue without Anime.js.
 
 ## Measured bundle impact
 

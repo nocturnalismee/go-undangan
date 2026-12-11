@@ -1,4 +1,4 @@
-import { animate as animeAnimate } from 'animejs/animation';
+import { animate as animeAnimate, type JSAnimation } from 'animejs/animation';
 import { createScope } from 'animejs/scope';
 
 type MotionRoot = HTMLElement | SVGElement;
@@ -12,7 +12,14 @@ type MotionSetup = (context: MotionContext) => void | (() => void);
 
 type MotionOptions = {
     disabled?: boolean;
+    rootMargin?: string;
 };
+
+type DecorationMode = 'motion' | 'static';
+type DecorationLoader = (
+    element: Element,
+    mode: DecorationMode,
+) => void | (() => void);
 
 /**
  * Create component-scoped Anime.js motion with reduced-motion and cleanup
@@ -28,6 +35,47 @@ export function createMotionScope(
 ): () => void {
     if (typeof window === 'undefined') {
         return () => undefined;
+    }
+
+    const animations = new Set<JSAnimation>();
+    let isInView = false;
+    let pageIsVisible = !document.hidden;
+
+    const syncPlayback = () => {
+        for (const animation of animations) {
+            if (!isInView || !pageIsVisible) {
+                animation.pause();
+            } else if (!animation.completed) {
+                animation.play();
+            }
+        }
+    };
+
+    const onVisibilityChange = () => {
+        pageIsVisible = !document.hidden;
+        syncPlayback();
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    const observer =
+        'IntersectionObserver' in window
+            ? new IntersectionObserver(
+                  (entries) => {
+                      const entry = entries.find(
+                          (candidate) => candidate.target === root,
+                      );
+                      isInView = entry?.isIntersecting ?? false;
+                      syncPlayback();
+                  },
+                  { rootMargin: options.rootMargin ?? '0px' },
+              )
+            : undefined;
+
+    if (observer) {
+        observer.observe(root);
+    } else {
+        isInView = true;
     }
 
     const scope = createScope({
@@ -46,11 +94,111 @@ export function createMotionScope(
             return;
         }
 
-        const animate: typeof animeAnimate = (...args) =>
-            activeScope.execute(() => animeAnimate(...args));
+        const animate: typeof animeAnimate = (...args) => {
+            const animation = activeScope.execute(() => animeAnimate(...args));
+            animations.add(animation);
+            void animation.then(() => animations.delete(animation));
+            if (!isInView || !pageIsVisible) {
+                animation.pause();
+            }
 
-        return setup({ root, animate });
+            return animation;
+        };
+
+        const cleanup = setup({ root, animate });
+
+        return () => {
+            cleanup?.();
+            animations.clear();
+        };
     });
 
-    return () => scope.revert();
+    return () => {
+        observer?.disconnect();
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        scope.revert();
+        animations.clear();
+    };
+}
+
+/**
+ * Defer decoration preparation until it is near the viewport. The loader is
+ * told to render a static version when motion is reduced or observation is
+ * unavailable, keeping content independent of animation support.
+ */
+export function observeLazyDecorations(
+    root: MotionRoot,
+    load: DecorationLoader,
+    selector = '[data-motion-lazy]',
+): () => void {
+    if (typeof window === 'undefined') {
+        return () => undefined;
+    }
+
+    const decorations = Array.from(root.querySelectorAll(selector));
+    if (decorations.length === 0) {
+        return () => undefined;
+    }
+
+    const motionPreference = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+    );
+    const loaderCleanups: Array<() => void> = [];
+    const loadDecoration = (element: Element, mode: DecorationMode) => {
+        const cleanup = load(element, mode);
+        if (cleanup) {
+            loaderCleanups.push(cleanup);
+        }
+    };
+    const cleanupLoaders = () => {
+        for (const cleanup of loaderCleanups.splice(0).reverse()) {
+            cleanup();
+        }
+    };
+
+    if (motionPreference.matches || !('IntersectionObserver' in window)) {
+        decorations.forEach((element) => loadDecoration(element, 'static'));
+        return cleanupLoaders;
+    }
+
+    const pending = new Set(decorations);
+    const observer = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (!entry.isIntersecting) {
+                    continue;
+                }
+
+                observer.unobserve(entry.target);
+                pending.delete(entry.target);
+                loadDecoration(entry.target, 'motion');
+            }
+        },
+        { rootMargin: '200px' },
+    );
+
+    const onMotionPreferenceChange = (event: MediaQueryListEvent) => {
+        if (!event.matches) {
+            return;
+        }
+
+        observer.disconnect();
+        for (const element of pending) {
+            loadDecoration(element, 'static');
+        }
+        pending.clear();
+    };
+
+    decorations.forEach((element) => observer.observe(element));
+    motionPreference.addEventListener('change', onMotionPreferenceChange);
+
+    return () => {
+        observer.disconnect();
+        motionPreference.removeEventListener(
+            'change',
+            onMotionPreferenceChange,
+        );
+        pending.clear();
+        cleanupLoaders();
+    };
 }
