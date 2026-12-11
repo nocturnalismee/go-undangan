@@ -152,3 +152,5 @@ See [BASELINE-INVENTORY.md](BASELINE-INVENTORY.md) for the result of the availab
 6. Confirm live API consumers, webhook URLs/events, gateway callback settings, and cron invocation from deployment records/logs when available.
 
 The hosting capability check is considered satisfied per user confirmation; runtime/version details may still be recorded during staging setup if needed for implementation.
+
+See [LAUNCH-COMPATIBILITY.md](LAUNCH-COMPATIBILITY.md) for the selected staging URL, gate-based release timing, URL compatibility policy, and rollback triggers.
