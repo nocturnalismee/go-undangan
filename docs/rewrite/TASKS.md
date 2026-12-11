@@ -15,7 +15,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [ ] **DISC-06 P0** Media manifest: path, size, owner, URL, broken references, checksum.
 - [x] **DISC-07 P0** Verify PHP >=8.3 (target 8.5), extensions, Composer/SSH, MySQL, docroot, cron, outbound HTTP, limits, disk, backup.
 - [x] **DISC-08 P0** Catat keputusan greenfield: tidak ada customer/payment records untuk import; gunakan fresh schema, seed referensi, dan fixture sintetis.
-- [ ] **DISC-09 P1** Collect error/performance baseline bila tersedia.
+- [x] **DISC-09 P1** Collect error/performance baseline bila tersedia.
 - [ ] **DISC-10 P0** Tetapkan staging, domain/URL compatibility, jadwal launch, dan rollback triggers; tidak perlu cutover/import data produksi.
 
 **Done:** keputusan/bukti untuk design, compatibility, hosting dan launch tersedia; blocker diketahui.

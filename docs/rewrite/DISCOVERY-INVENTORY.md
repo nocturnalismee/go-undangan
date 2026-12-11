@@ -142,6 +142,8 @@ The theme manifest/mapping is recorded in [THEME-INVENTORY.md](THEME-INVENTORY.m
 
 ## 6. Discovery gaps and next work
 
+See [BASELINE-INVENTORY.md](BASELINE-INVENTORY.md) for the result of the available error/performance evidence check; no production baseline was supplied or stored in tracked source.
+
 1. Extract exact route/API action, method, request/response, status, auth, scope, and rate-limit contracts; reconcile OpenAPI and MCP.
 2. Build an action-level authorization matrix, including global vs tenant-scoped superadmin mode, designer draft/publish boundary, and guest token behavior.
 3. Reconcile all schema DDL and field/index/relationship definitions across installer, migrator, and runtime helpers. Compare to a clean local database only if one can be safely provisioned; no production DB assumed.
