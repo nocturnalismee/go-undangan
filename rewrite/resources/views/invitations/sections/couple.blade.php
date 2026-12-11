@@ -1,7 +1,5 @@
 @if ($invitation['groom']['name'] !== '' || $invitation['bride']['name'] !== '')
-    <section class="gu-invitation-section" aria-labelledby="couple-heading">
-        <p class="gu-eyebrow">Kedua mempelai</p>
-        <h2 id="couple-heading">Dengan bahagia</h2>
+    <x-invitation.section eyebrow="Kedua mempelai" title="Dengan bahagia" title-id="couple-heading">
         <div class="gu-couple-grid">
             @foreach (['groom' => 'Mempelai pria', 'bride' => 'Mempelai wanita'] as $personKey => $label)
                 @php($person = $invitation[$personKey])
@@ -16,5 +14,5 @@
                 @endif
             @endforeach
         </div>
-    </section>
+    </x-invitation.section>
 @endif

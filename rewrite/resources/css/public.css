@@ -145,6 +145,12 @@ a:hover {
         linear-gradient(180deg, var(--gu-canvas), var(--gu-surface));
 }
 
+.gu-cover-ornament {
+    width: clamp(4rem, 13vw, 6.5rem);
+    height: auto;
+    margin-bottom: 1.5rem;
+}
+
 .gu-invitation-cover::after {
     position: absolute;
     right: -10%;

@@ -4,7 +4,7 @@
     "version": 1,
     "extends": null,
     "preview": "preview.svg",
-    "assets": {},
+    "assets": { "moon": "assets/moon.svg" },
     "sections": ["cover", "couple", "family", "events", "closing", "footer"],
     "options": {
         "show_family": { "type": "boolean", "default": true },

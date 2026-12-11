@@ -1,7 +1,5 @@
 @if ($invitation['events'] !== [])
-    <section id="acara" class="gu-invitation-section" aria-labelledby="events-heading">
-        <p class="gu-eyebrow">Catat waktunya</p>
-        <h2 id="events-heading">Rangkaian acara</h2>
+    <x-invitation.section id="acara" eyebrow="Catat waktunya" title="Rangkaian acara" title-id="events-heading">
         <div class="gu-event-grid">
             @foreach ($invitation['events'] as $event)
                 <article class="gu-event-card">
@@ -22,5 +20,5 @@
                 </article>
             @endforeach
         </div>
-    </section>
+    </x-invitation.section>
 @endif

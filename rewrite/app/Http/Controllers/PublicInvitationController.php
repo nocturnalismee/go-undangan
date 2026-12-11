@@ -6,6 +6,7 @@ use App\Enums\InvitationStatus;
 use App\Models\Invitation;
 use App\Models\InvitationSlugRedirect;
 use App\Support\InvitationViewModel;
+use App\Support\ThemeAssetUrls;
 use App\Support\ThemeRegistry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ class PublicInvitationController extends Controller
     public function __construct(
         private readonly InvitationViewModel $viewModel,
         private readonly ThemeRegistry $themes,
+        private readonly ThemeAssetUrls $themeAssetUrls,
     ) {}
 
     public function show(Request $request, string $slug): Response|RedirectResponse
@@ -75,6 +77,7 @@ class PublicInvitationController extends Controller
         return response()->view('invitations.theme', [
             'invitation' => $page,
             'theme' => $theme,
+            'themeAssetUrls' => $this->themeAssetUrls,
             'themeStyle' => $style,
             'canonicalUrl' => $isPreview ? null : route('invitation.show', ['slug' => $invitation->slug]),
             'isPreview' => $isPreview,

@@ -2,9 +2,7 @@
 @php($hasFamily = collect($familySides)->keys()->contains(fn ($key) => is_array($invitation['family'][$key] ?? null) && array_filter($invitation['family'][$key])))
 
 @if ($hasFamily)
-    <section class="gu-invitation-section" aria-labelledby="family-heading">
-        <p class="gu-eyebrow">Dengan hormat</p>
-        <h2 id="family-heading">Keluarga</h2>
+    <x-invitation.section eyebrow="Dengan hormat" title="Keluarga" title-id="family-heading">
         <div class="gu-couple-grid">
             @foreach ($familySides as $sideKey => $label)
                 @php($side = $invitation['family'][$sideKey] ?? [])
@@ -21,5 +19,5 @@
                 @endif
             @endforeach
         </div>
-    </section>
+    </x-invitation.section>
 @endif
