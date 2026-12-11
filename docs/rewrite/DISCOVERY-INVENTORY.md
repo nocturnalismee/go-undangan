@@ -73,6 +73,8 @@ Other public-facing API flows include `booking_public.php`, `public_login.php`, 
 
 ## 3. Roles and access boundaries
 
+See [AUTHORIZATION-MATRIX.md](AUTHORIZATION-MATRIX.md) for the role × dashboard capability × endpoint action map, including explicit guards, tenant boundaries, and action-level evidence gaps that must be preserved or resolved before porting.
+
 Role values recognized by the application: `superadmin`, `admin`, `designer`, `client`. `includes/auth.php` provides login/session, role normalization, `requireRole`, `requireSuperadmin`, `requireAppAccess`, and current-user tenant helpers. The role column is also altered by runtime schema code, so this is a current-state model rather than a clean declarative migration.
 
 | Role | Observed/intended scope |
