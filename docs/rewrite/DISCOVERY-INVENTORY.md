@@ -4,6 +4,8 @@
 **Scope:** Routes, APIs, roles, schema, and assets in the current PHP application.  
 **Hosting:** User confirmed selected hosting is suitable; this inventory does not re-open that assessment.
 
+See [HOSTING-CAPABILITY.md](HOSTING-CAPABILITY.md) for the confirmation and the runtime/deployment values that remain to be recorded during staging.
+
 This document maps what is visible in the repository. Exact production route traffic, installed database drift, API consumer usage, media ownership/broken references, and license approval still need verification where noted. No production database was available in this workspace.
 
 ## 1. Routes and entry points

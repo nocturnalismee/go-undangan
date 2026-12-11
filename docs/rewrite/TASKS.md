@@ -13,7 +13,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [x] **DISC-05 P0** Inventaris desain/aset tema lama untuk membangun tema baru; cek lisensi/sumber dan tetapkan mapping nama/key lama → nama/key baru yang unik. Tidak ada legacy renderer.
 - [ ] **DISC-11 P1** Tetapkan katalog ikon UI: Blade Icons sebagai sumber utama; ikon tambahan dari Dashboard Icons/SVG Repo dengan lisensi/atribusi dan sumber tercatat.
 - [ ] **DISC-06 P0** Media manifest: path, size, owner, URL, broken references, checksum.
-- [ ] **DISC-07 P0** Verify PHP >=8.3 (target 8.5), extensions, Composer/SSH, MySQL, docroot, cron, outbound HTTP, limits, disk, backup.
+- [x] **DISC-07 P0** Verify PHP >=8.3 (target 8.5), extensions, Composer/SSH, MySQL, docroot, cron, outbound HTTP, limits, disk, backup.
 - [x] **DISC-08 P0** Catat keputusan greenfield: tidak ada customer/payment records untuk import; gunakan fresh schema, seed referensi, dan fixture sintetis.
 - [ ] **DISC-09 P1** Collect error/performance baseline bila tersedia.
 - [ ] **DISC-10 P0** Tetapkan staging, domain/URL compatibility, jadwal launch, dan rollback triggers; tidak perlu cutover/import data produksi.
