@@ -8,6 +8,7 @@ use App\Models\InvitationSlugRedirect;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class PublicInvitationController extends Controller
 {
@@ -31,18 +32,33 @@ class PublicInvitationController extends Controller
             abort(404);
         }
 
-        if ($invitation->expires_at?->isPast()) {
+        if ($invitation->expires_at?->lessThanOrEqualTo(now())) {
             abort(410);
         }
 
         if ($invitation->status !== InvitationStatus::Published
+            || $invitation->published_at === null
             || ($invitation->starts_at !== null && $invitation->starts_at->isFuture())) {
             abort(403);
         }
 
+        return $this->render($invitation, false);
+    }
+
+    public function preview(string $slug): Response
+    {
+        $invitation = Invitation::query()->where('slug', $slug)->firstOrFail();
+        Gate::authorize('view', $invitation->tenant);
+
+        return $this->render($invitation, true);
+    }
+
+    private function render(Invitation $invitation, bool $isPreview): Response
+    {
         return response()->view('invitations.show', [
             'invitation' => $invitation,
-            'canonicalUrl' => route('invitation.show', ['slug' => $invitation->slug]),
-        ])->header('X-Robots-Tag', 'index, follow');
+            'canonicalUrl' => $isPreview ? null : route('invitation.show', ['slug' => $invitation->slug]),
+            'isPreview' => $isPreview,
+        ])->header('X-Robots-Tag', $isPreview ? 'noindex, nofollow' : 'index, follow');
     }
 }

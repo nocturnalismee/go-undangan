@@ -12,6 +12,11 @@ Route::middleware(['auth', 'verified', 'tenant.context'])->group(function () {
 
 require __DIR__.'/settings.php';
 
+Route::get('/preview/{slug}', [PublicInvitationController::class, 'preview'])
+    ->middleware(['auth', 'tenant.context'])
+    ->where('slug', InvitationSlug::ROUTE_PATTERN)
+    ->name('invitation.preview');
+
 Route::get('/{slug}', [PublicInvitationController::class, 'show'])
     ->where('slug', InvitationSlug::ROUTE_PATTERN)
     ->name('invitation.show');
