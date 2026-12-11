@@ -42,9 +42,7 @@ class AuditTrail
         $safeMetadata = $this->sanitizeMetadata($metadata);
         $actorId ??= Auth::id();
         $tenantId ??= app(TenantContext::class)->current()?->getKey();
-        $requestId = app()->bound('request')
-            ? request()->attributes->get('request_id')
-            : null;
+        $requestId = app()->bound('request') ? request()->attributes->get('request_id') : null;
 
         $event = AuditEvent::create([
             'actor_id' => $actorId,
@@ -52,7 +50,7 @@ class AuditTrail
             'action' => $action,
             'subject_type' => $subject?->getMorphClass(),
             'subject_id' => $subject?->getKey(),
-            'request_id' => is_string($requestId) ? Str::limit($requestId, 64, '') : null,
+            'request_id' => $requestId === null ? null : Str::limit($requestId, 64, ''),
             'metadata' => $safeMetadata === [] ? null : $safeMetadata,
         ]);
 
@@ -89,9 +87,7 @@ class AuditTrail
                 continue;
             }
 
-            if (is_string($value)) {
-                $safe[$key] = Str::limit(strip_tags($value), 120, '');
-            }
+            $safe[$key] = Str::limit(strip_tags($value), 120, '');
         }
 
         return $safe;
