@@ -7,12 +7,29 @@
     @if ($canonicalUrl !== null)
         <link rel="canonical" href="{{ $canonicalUrl }}">
     @endif
-    <title>Undangan | Go Undangan</title>
+    <meta name="description" content="{{ $invitation['couple_names'] ?: 'Undangan digital' }}">
+    <title>{{ $invitation['title'] }} | Go Undangan</title>
 </head>
 <body>
     <main>
-        <h1>Undangan</h1>
-        <p>Undangan ini sedang disiapkan.</p>
+        <h1>{{ $invitation['couple_names'] ?: $invitation['title'] }}</h1>
+        @if ($invitation['events'] !== [])
+            <section aria-labelledby="event-heading">
+                <h2 id="event-heading">Acara</h2>
+                @foreach ($invitation['events'] as $event)
+                    <article>
+                        <h3>{{ $event['title'] }}</h3>
+                        <p>{{ $event['date'] }} {{ $event['time_start'] }}</p>
+                        @if ($event['venue'] !== '')
+                            <p>{{ $event['venue'] }}</p>
+                        @endif
+                        @if ($event['address'] !== '')
+                            <p>{{ $event['address'] }}</p>
+                        @endif
+                    </article>
+                @endforeach
+            </section>
+        @endif
     </main>
 </body>
 </html>

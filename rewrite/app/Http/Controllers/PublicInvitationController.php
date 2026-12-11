@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\InvitationStatus;
 use App\Models\Invitation;
 use App\Models\InvitationSlugRedirect;
+use App\Support\InvitationViewModel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -12,9 +13,11 @@ use Illuminate\Support\Facades\Gate;
 
 class PublicInvitationController extends Controller
 {
+    public function __construct(private readonly InvitationViewModel $viewModel) {}
+
     public function show(Request $request, string $slug): Response|RedirectResponse
     {
-        $invitation = Invitation::query()->where('slug', $slug)->first();
+        $invitation = Invitation::query()->with('contents')->where('slug', $slug)->first();
 
         if ($invitation === null) {
             $redirect = InvitationSlugRedirect::query()
@@ -47,7 +50,7 @@ class PublicInvitationController extends Controller
 
     public function preview(string $slug): Response
     {
-        $invitation = Invitation::query()->where('slug', $slug)->firstOrFail();
+        $invitation = Invitation::query()->with('contents')->where('slug', $slug)->firstOrFail();
         Gate::authorize('view', $invitation->tenant);
 
         return $this->render($invitation, true);
@@ -56,7 +59,7 @@ class PublicInvitationController extends Controller
     private function render(Invitation $invitation, bool $isPreview): Response
     {
         return response()->view('invitations.show', [
-            'invitation' => $invitation,
+            'invitation' => $this->viewModel->make($invitation),
             'canonicalUrl' => $isPreview ? null : route('invitation.show', ['slug' => $invitation->slug]),
             'isPreview' => $isPreview,
         ])->header('X-Robots-Tag', $isPreview ? 'noindex, nofollow' : 'index, follow');

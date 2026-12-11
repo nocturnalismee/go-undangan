@@ -43,4 +43,10 @@ class Invitation extends Model
     {
         return $this->hasMany(InvitationSlugRedirect::class);
     }
+
+    /** @return HasMany<InvitationContent, $this> */
+    public function contents(): HasMany
+    {
+        return $this->hasMany(InvitationContent::class);
+    }
 }
