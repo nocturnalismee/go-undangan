@@ -25,7 +25,7 @@ Each directory under `rewrite/resources/themes/` contains `theme.json` and `lice
 }
 ```
 
-`extends` is an optional key of another catalog theme. A child inherits parent sections, assets, options, and tokens; child values override the same parent key. Unknown parents and cycles invalidate the catalog. Sections must come from the registry allowlist. Options currently support `select`, `color`, and `boolean`, with defaults matching their type. Tokens are named scalar strings; CSS execution helpers and external `url()` references are rejected.
+`extends` is an optional key of another catalog theme. A child inherits parent sections, assets, options, and tokens; child values override the same parent key. Unknown parents and cycles invalidate the catalog. Current shared renderer sections are `cover`, `couple`, `family`, `events`, `closing`, and `footer`; the allowlist grows when each shared section is implemented. Options currently support `select`, `color`, and `boolean`, with defaults matching their type. Tokens are named scalar strings; CSS execution helpers and external `url()` references are rejected.
 
 All referenced files must resolve to regular files inside the theme directory. Absolute paths, backslashes, empty segments, `..`, and symlinks escaping the theme directory are rejected. `license.json` is required and must be a non-empty JSON object; asset-level provenance still follows the [icon and asset pipeline](ICON-ASSET-PIPELINE.md).
 

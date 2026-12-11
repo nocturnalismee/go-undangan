@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'default' => 'rw-purnama-pesisir',
     'retired_keys' => [
         'akuarel',
         'asri',

@@ -145,7 +145,7 @@ class ThemeManifestValidator
     /** @param list<string> $errors */
     private function validateSections(string $folder, mixed $sections, array &$errors): void
     {
-        $allowed = ['cover', 'couple', 'family', 'events', 'story', 'gallery', 'gift', 'rsvp', 'wishes', 'closing', 'footer', 'music', 'map', 'countdown', 'dress_code', 'livestream'];
+        $allowed = ['cover', 'couple', 'family', 'events', 'closing', 'footer'];
 
         if (! is_array($sections) || ! array_is_list($sections)) {
             $errors[] = "{$folder}: sections must be a list of allowlisted section keys.";

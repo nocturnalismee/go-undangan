@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" width="720" height="1280" role="img" aria-labelledby="title description">
+  <title id="title">Purnama Pesisir invitation theme</title>
+  <desc id="description">Warm ivory paper with a terracotta sun over blue-green waves and centered invitation lettering.</desc>
+  <rect width="720" height="1280" fill="#f3efe6"/>
+  <rect x="42" y="42" width="636" height="1196" rx="316" fill="#fffdf8" stroke="#d8cabb" stroke-width="2"/>
+  <circle cx="360" cy="330" r="122" fill="#b7664f"/>
+  <path d="M90 570c100-72 192-72 270 0s170 72 270 0v226c-100 70-190 70-270 0s-170-70-270 0z" fill="#647d78"/>
+  <path d="M90 655c100-72 192-72 270 0s170 72 270 0v226c-100 70-190 70-270 0s-170-70-270 0z" fill="#263f40"/>
+  <text x="360" y="1000" text-anchor="middle" fill="#263f40" font-family="Georgia,serif" font-size="42" letter-spacing="5">UNDANGAN</text>
+  <text x="360" y="1070" text-anchor="middle" fill="#b7664f" font-family="Georgia,serif" font-size="26" letter-spacing="3">PURNAMA PESISIR</text>
+</svg>

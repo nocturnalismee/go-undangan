@@ -4,13 +4,16 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="color-scheme" content="light">
-        <meta name="robots" content="{{ $robots ?? 'index,follow' }}">
-        <meta name="description" content="@yield('description', 'Undangan digital yang personal dan mudah dibagikan.')">
-        <link rel="canonical" href="@yield('canonical', url()->current())">
+        <meta name="robots" content="{{ $__env->yieldContent('robots', $robots ?? 'index,follow') }}">
+        <meta name="description" content="{{ $__env->yieldContent('description', 'Undangan digital yang personal dan mudah dibagikan.') }}">
+        @php($canonicalUrl = $__env->yieldContent('canonical', url()->current()))
+        @if ($canonicalUrl !== '')
+            <link rel="canonical" href="{{ $canonicalUrl }}">
+        @endif
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-        <title>@yield('title', config('app.name', 'Go Undangan'))</title>
+        <title>{{ $__env->yieldContent('title', config('app.name', 'Go Undangan')) }}</title>
         @vite('resources/css/public.css')
         @stack('head')
     </head>

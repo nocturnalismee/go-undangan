@@ -6,6 +6,7 @@ use App\Enums\InvitationStatus;
 use App\Models\Invitation;
 use App\Models\InvitationSlugRedirect;
 use App\Support\InvitationViewModel;
+use App\Support\ThemeRegistry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -13,7 +14,10 @@ use Illuminate\Support\Facades\Gate;
 
 class PublicInvitationController extends Controller
 {
-    public function __construct(private readonly InvitationViewModel $viewModel) {}
+    public function __construct(
+        private readonly InvitationViewModel $viewModel,
+        private readonly ThemeRegistry $themes,
+    ) {}
 
     public function show(Request $request, string $slug): Response|RedirectResponse
     {
@@ -58,10 +62,38 @@ class PublicInvitationController extends Controller
 
     private function render(Invitation $invitation, bool $isPreview): Response
     {
-        return response()->view('invitations.show', [
-            'invitation' => $this->viewModel->make($invitation),
+        $page = $this->viewModel->make($invitation);
+        $theme = $this->themes->find($page['settings']['template'])
+            ?? $this->themes->find((string) config('themes.default'));
+
+        if ($theme === null) {
+            abort(503);
+        }
+
+        $style = $this->themeStyle($theme['tokens'] ?? []);
+
+        return response()->view('invitations.theme', [
+            'invitation' => $page,
+            'theme' => $theme,
+            'themeStyle' => $style,
             'canonicalUrl' => $isPreview ? null : route('invitation.show', ['slug' => $invitation->slug]),
             'isPreview' => $isPreview,
         ])->header('X-Robots-Tag', $isPreview ? 'noindex, nofollow' : 'index, follow');
+    }
+
+    private function themeStyle(mixed $tokens): string
+    {
+        if (! is_array($tokens)) {
+            return '';
+        }
+
+        $styles = [];
+        foreach ($tokens as $key => $value) {
+            if (is_string($key) && is_string($value)) {
+                $styles[] = '--theme-'.str_replace('.', '-', $key).':'.$value;
+            }
+        }
+
+        return implode(';', $styles);
     }
 }

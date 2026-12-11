@@ -36,7 +36,7 @@ class InvitationViewModel
         $timezone = $this->text($legacySettings['timezone'] ?? 'WIB');
         $settings = [
             'site_title' => $this->text($legacySettings['site_title'] ?? ''),
-            'template' => $this->text($legacySettings['template'] ?? '') ?: 'basic',
+            'template' => $this->text($legacySettings['template'] ?? '') ?: (string) config('themes.default', 'rw-purnama-pesisir'),
             'timezone' => in_array($timezone, ['WIB', 'WITA', 'WIT'], true) ? $timezone : 'WIB',
             'dress_code' => $this->text($legacySettings['dress_code'] ?? ''),
             'livestream_url' => $this->safeUrl($legacySettings['livestream_url'] ?? ''),
