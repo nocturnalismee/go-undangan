@@ -14,6 +14,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Reference data will be added here; user accounts use the secure CLI bootstrap.
+        $this->call(SystemBootstrapSeeder::class);
     }
 }

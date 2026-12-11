@@ -61,4 +61,12 @@ class UserFactory extends Factory
             'two_factor_confirmed_at' => now(),
         ]);
     }
+
+    public function role(UserRole $role): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => $role,
+            'tenant_id' => $role === UserRole::Client ? Tenant::factory() : null,
+        ]);
+    }
 }
