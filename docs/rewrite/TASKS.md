@@ -11,7 +11,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [x] **DISC-03 P0** Map roles to pages/endpoints/actions; produce authorization matrix.
 - [x] **DISC-04 P0** ERD/data dictionary seluruh schema installer/migrator/runtime; temukan lazy DDL/schema drift.
 - [x] **DISC-05 P0** Inventaris desain/aset tema lama untuk membangun tema baru; cek lisensi/sumber dan tetapkan mapping nama/key lama → nama/key baru yang unik. Tidak ada legacy renderer.
-- [ ] **DISC-11 P1** Tetapkan katalog ikon UI: Blade Icons sebagai sumber utama; ikon tambahan dari Dashboard Icons/SVG Repo dengan lisensi/atribusi dan sumber tercatat.
+- [x] **DISC-11 P1** Tetapkan katalog ikon UI: Blade Icons sebagai sumber utama; ikon tambahan dari Dashboard Icons/SVG Repo dengan lisensi/atribusi dan sumber tercatat. Kebijakan lintas Vue/Blade dan metadata ada di [icon pipeline](ICON-ASSET-PIPELINE.md).
 - [ ] **DISC-06 P0** Media manifest: path, size, owner, URL, broken references, checksum.
 - [x] **DISC-07 P0** Verify PHP >=8.3 (target 8.5), extensions, Composer/SSH, MySQL, docroot, cron, outbound HTTP, limits, disk, backup.
 - [x] **DISC-08 P0** Catat keputusan greenfield: tidak ada customer/payment records untuk import; gunakan fresh schema, seed referensi, dan fixture sintetis.
@@ -32,7 +32,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [x] **BASE-07 P0** Audit trail dan safe logging.
 - [x] **BASE-08 P0** Public/private filesystems, upload policy, URL mapping.
 - [x] **BASE-17 P1** Laravel Filesystem abstraction dengan local persistent default, S3-compatible disk config, storage URL service, dan database reference disk/key.
-- [ ] **BASE-16 P1** Tetapkan pipeline ikon/SVG: optimasi file, sanitasi sebelum penggunaan/upload, dan metadata sumber/lisensi.
+- [x] **BASE-16 P1** Tetapkan pipeline ikon/SVG: optimasi file, sanitasi sebelum penggunaan/upload, dan metadata sumber/lisensi. Upload SVG tetap ditolak sampai sanitizer server-side tersedia; lihat [icon pipeline](ICON-ASSET-PIPELINE.md).
 - [x] **BASE-09 P0** Laravel migrations dari schema kosong, factories, fixture sintetis, seed referensi idempotent, schema rules.
 - [x] **BASE-15 P0** Buat bootstrap superadmin satu kali yang aman tanpa kredensial default; verifikasi seed dapat dijalankan ulang.
 - [x] **BASE-10 P0** CI checks: tests, static/format, theme validation, build, dependency review, artifact.
