@@ -134,7 +134,9 @@ Repository inventory at scan time:
 
 ### Asset follow-up inventory
 
-Create a manifest of theme key/display name, manifest validity, preview, files, checksum, source/license, legacy replacement key/name, active references, and intended `keep/adapt/retire` outcome. Separately inventory uploads by category using database references and file checksums; do not copy user uploads into release assets by default.
+The filesystem-only asset report is in [MEDIA-MANIFEST.md](MEDIA-MANIFEST.md), with a per-file static media CSV and a privacy-safe upload-category summary. Upload ownership/references and broken-file checks are still pending a database snapshot, so **DISC-06 remains open**.
+
+The theme manifest/mapping is recorded in [THEME-INVENTORY.md](THEME-INVENTORY.md). Do not copy user uploads into release assets by default.
 
 ## 6. Discovery gaps and next work
 

@@ -1,0 +1,11 @@
+legacy_category_path,file_count,total_bytes,extension_counts,local_tree_sha256,observed_owner_reference,public_url_or_access_rule
+uploads/audio,3,31619787,.mp3:3,666b9f8be5c63013e670d94dbe5a31dae0937718cf3da911da89d43c81ff11f8,resolve from database row; not available in checkout,category-specific; see MEDIA-MANIFEST.md
+uploads/blog,36,7413951,.jpeg:3; .jpg:33,4544b3a3a68e28088af66d412d6321eba1ac5cc28604e2605bf14e101916cb13,resolve from database row; not available in checkout,category-specific; see MEDIA-MANIFEST.md
+uploads/booking,1,264,[none]:1,d0e7a5c375b4abbf410c960e0f6d766e413705eabd01b2d1adb325759811b5ca,resolve from database row; not available in checkout,category-specific; see MEDIA-MANIFEST.md
+uploads/gallery,127,15683181,.jpeg:31; .jpg:81; .png:12; .webp:3,0f016757f28671ff459ce32c2f98a32792bc200bf733a5f742aacdef45ab6523,resolve from database row; not available in checkout,category-specific; see MEDIA-MANIFEST.md
+uploads/music,1,6847562,.mp3:1,67bc7ae43b55c2acfd50ba34f46f9f367652ed36ac83f52874e719ae9f2aa7f7,resolve from database row; not available in checkout,category-specific; see MEDIA-MANIFEST.md
+uploads/portfolio,120,44310474,.jpeg:1; .jpg:31; .png:8; .webp:80,0abf997b136ef946a120beed8c887b5270d15b1104dfd6a504b43565fbcbb5ca,resolve from database row; not available in checkout,category-specific; see MEDIA-MANIFEST.md
+uploads/products,2,144845,.jpeg:2,e4e48aa7491be8fc44a7f4c717d72740422c91b1b2c56a3e89fbb2b136b362a8,resolve from database row; not available in checkout,category-specific; see MEDIA-MANIFEST.md
+uploads/studio,1,1173138,.svg:1,be40afee9d501c80481647c85464c9cb728bee324278a6b852842c1fc6031631,resolve from database row; not available in checkout,category-specific; see MEDIA-MANIFEST.md
+uploads/templates,2,73502,.jpeg:1; .jpg:1,1e46cd1781bef85198d42e028655b00e7c42a9505c8b465f62d0661c5d45653d,resolve from database row; not available in checkout,category-specific; see MEDIA-MANIFEST.md
+uploads/video,5,134191275,.mp4:5,57a33e96fd09bf5e2bd8e2cada1178ebcca6d81d9851f9dcb47648bf2d2ee26c,resolve from database row; not available in checkout,category-specific; see MEDIA-MANIFEST.md
