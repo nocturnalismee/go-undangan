@@ -90,6 +90,8 @@ Observed explicit guards include: billing reminder and booking form endpoints al
 
 ## 4. Schema inventory
 
+See [SCHEMA-INVENTORY.md](SCHEMA-INVENTORY.md) for the source data dictionary, declared indexes, logical relationships, lazy DDL, and installer/migrator/runtime drift.
+
 No standalone `.sql` dump/schema file is present. Initial schema is created by `install/index.php` and `migrate/index.php`; additional tables/columns are created lazily by include helpers at runtime. Treat this as a distributed schema source and reconcile all DDL before Laravel migration design.
 
 ### Tables declared in installer/migrator or runtime helpers
