@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\PublicInvitationController;
+use App\Support\InvitationSlug;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -9,3 +11,7 @@ Route::middleware(['auth', 'verified', 'tenant.context'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+Route::get('/{slug}', [PublicInvitationController::class, 'show'])
+    ->where('slug', InvitationSlug::ROUTE_PATTERN)
+    ->name('invitation.show');

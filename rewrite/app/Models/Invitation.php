@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\InvitationStatus;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+#[Fillable(['tenant_id', 'slug', 'status', 'published_at', 'starts_at', 'expires_at'])]
+class Invitation extends Model
+{
+    use SoftDeletes;
+
+    protected function casts(): array
+    {
+        return [
+            'status' => InvitationStatus::class,
+            'published_at' => 'datetime',
+            'starts_at' => 'datetime',
+            'expires_at' => 'datetime',
+        ];
+    }
+
+    /** @return BelongsTo<Tenant, $this> */
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
+    /** @return HasMany<InvitationSlugRedirect, $this> */
+    public function slugRedirects(): HasMany
+    {
+        return $this->hasMany(InvitationSlugRedirect::class);
+    }
+}
