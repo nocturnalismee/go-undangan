@@ -27,7 +27,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [x] **BASE-02 P0** Setup Vue 3 + Inertia 3 + TypeScript + Vite.
 - [ ] **BASE-03 P0** Blade SSR public layouts.
 - [ ] **BASE-04 P0** Domain modules dan coding conventions.
-- [ ] **BASE-05 P0** Session/auth lifecycle, CSRF, rate limits, errors.
+- [x] **BASE-05 P0** Session/auth lifecycle, CSRF, rate limits, errors.
 - [ ] **BASE-06 P0** Roles, policies, tenant resolver/context.
 - [x] **BASE-07 P0** Audit trail dan safe logging.
 - [ ] **BASE-08 P0** Public/private filesystems, upload policy, URL mapping.
