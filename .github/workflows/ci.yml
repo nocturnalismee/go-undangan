@@ -80,7 +80,9 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: rewrite-public-build
-          path: rewrite/public/build
+          path: |
+            rewrite/public/build
+            rewrite/public/themes
           if-no-files-found: error
           retention-days: 7
 

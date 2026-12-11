@@ -6,7 +6,8 @@ use App\Support\ThemeManifestValidator;
 require __DIR__.'/../vendor/autoload.php';
 
 $themeRoot = __DIR__.'/../resources/themes';
-$result = (new ThemeManifestValidator($themeRoot))->scan();
+$themeConfig = require __DIR__.'/../config/themes.php';
+$result = (new ThemeManifestValidator($themeRoot, $themeConfig['retired_keys']))->scan();
 
 if ($result['errors'] !== []) {
     fwrite(STDERR, implode("\n", $result['errors'])."\n");

@@ -6,7 +6,11 @@ use JsonException;
 
 class ThemeManifestValidator
 {
-    public function __construct(private readonly ?string $themeRoot = null) {}
+    /** @param list<string> $retiredKeys */
+    public function __construct(
+        private readonly ?string $themeRoot = null,
+        private readonly array $retiredKeys = [],
+    ) {}
 
     /**
      * @return array{manifests: array<string, array<string, mixed>>, errors: list<string>}
@@ -93,7 +97,10 @@ class ThemeManifestValidator
             }
         }
 
-        $retiredKeys = app()->bound('config') ? (array) config('themes.retired_keys', []) : [];
+        $retiredKeys = $this->retiredKeys;
+        if ($retiredKeys === [] && app()->bound('config')) {
+            $retiredKeys = (array) config('themes.retired_keys', []);
+        }
 
         foreach ($manifests as $key => $manifest) {
             $parent = $manifest['extends'] ?? null;

@@ -29,4 +29,4 @@ Each directory under `rewrite/resources/themes/` contains `theme.json` and `lice
 
 All referenced files must resolve to regular files inside the theme directory. Absolute paths, backslashes, empty segments, `..`, and symlinks escaping the theme directory are rejected. `license.json` is required and must be a non-empty JSON object; asset-level provenance still follows the [icon and asset pipeline](ICON-ASSET-PIPELINE.md).
 
-The registry caches resolved manifests under a fingerprint of catalog manifest and license files. Change `version` whenever a release changes a theme's assets or rendering contract; static asset URLs are versioned by the theme asset helper in INV-15.
+The registry caches resolved manifests under a fingerprint of catalog manifest and license files. Change `version` whenever a release changes a theme's assets or rendering contract. Production builds copy the preview and referenced assets to `public/themes/{key}/{version}/`; `ThemeAssetUrls` generates URLs from the validated manifest. Old version directories remain available for published invitations and release rollback.
