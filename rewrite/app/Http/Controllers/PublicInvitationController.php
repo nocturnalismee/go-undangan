@@ -6,12 +6,12 @@ use App\Enums\InvitationStatus;
 use App\Models\Invitation;
 use App\Models\InvitationSlugRedirect;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class PublicInvitationController extends Controller
 {
-    public function show(Request $request, string $slug): View|RedirectResponse
+    public function show(Request $request, string $slug): Response|RedirectResponse
     {
         $invitation = Invitation::query()->where('slug', $slug)->first();
 

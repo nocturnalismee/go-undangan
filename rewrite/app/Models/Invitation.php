@@ -3,12 +3,19 @@
 namespace App\Models;
 
 use App\Enums\InvitationStatus;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property InvitationStatus $status
+ * @property CarbonInterface|null $published_at
+ * @property CarbonInterface|null $starts_at
+ * @property CarbonInterface|null $expires_at
+ */
 #[Fillable(['tenant_id', 'slug', 'status', 'published_at', 'starts_at', 'expires_at'])]
 class Invitation extends Model
 {
