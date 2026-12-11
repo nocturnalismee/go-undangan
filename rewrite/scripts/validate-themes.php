@@ -44,6 +44,7 @@ foreach ($directories as $directory) {
 
     if (! is_file($manifestPath) || ! is_file($licensePath)) {
         $errors[] = "{$folder}: theme.json and license.json are required.";
+
         continue;
     }
 
@@ -52,11 +53,13 @@ foreach ($directories as $directory) {
         $license = json_decode((string) file_get_contents($licensePath), true, flags: JSON_THROW_ON_ERROR);
     } catch (JsonException $exception) {
         $errors[] = "{$folder}: invalid JSON (".$exception->getMessage().').';
+
         continue;
     }
 
     if (! is_array($manifest) || array_is_list($manifest)) {
         $errors[] = "{$folder}: theme manifest must be a JSON object.";
+
         continue;
     }
 
@@ -86,6 +89,7 @@ foreach ($directories as $directory) {
 
     if (! is_array($manifest['assets'] ?? null)) {
         $errors[] = "{$folder}: assets must be an object of relative file paths.";
+
         continue;
     }
 
