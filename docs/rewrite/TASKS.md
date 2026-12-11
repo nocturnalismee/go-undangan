@@ -7,7 +7,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 ## 0 — Discovery
 
 - [x] **DISC-01 P0** Inventory public routes, slugs/query, redirects, booking, invoices, marketing, response codes.
-- [ ] **DISC-02 P0** Inventory APIs (internal/public/v1), OpenAPI, MCP, API scopes, consumers, webhooks.
+- [x] **DISC-02 P0** Inventory APIs (internal/public/v1), OpenAPI, MCP, API scopes, consumers, webhooks.
 - [ ] **DISC-03 P0** Map roles to pages/endpoints/actions; produce authorization matrix.
 - [ ] **DISC-04 P0** ERD/data dictionary seluruh schema installer/migrator/runtime; temukan lazy DDL/schema drift.
 - [ ] **DISC-05 P0** Inventaris desain/aset tema lama untuk membangun tema baru; cek lisensi/sumber dan tetapkan mapping nama/key lama → nama/key baru yang unik. Tidak ada legacy renderer.

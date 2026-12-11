@@ -51,6 +51,8 @@ Files under `app.go-undangan.id/api/` (excluding `public/` and `v1/`):
 
 Endpoint behavior is generally selected by HTTP method plus an `action` query value or request body. The exact action, validation, status-code, and permission matrix must be extracted endpoint by endpoint before compatibility contracts are finalized.
 
+See [API-INVENTORY.md](API-INVENTORY.md) for the endpoint families, observed auth/scope boundaries, OpenAPI/MCP coverage, repository consumers, and external-consumer evidence limits.
+
 ### Public API endpoints
 
 Under `api/public/`: `blog.php`, `invoice_pay.php`, `portfolio.php`, `templates.php`.
