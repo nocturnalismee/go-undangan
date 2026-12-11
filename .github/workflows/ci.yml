@@ -41,6 +41,9 @@ jobs:
       - name: Prepare Laravel runtime directories
         run: mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
 
+      - name: Create CI environment file
+        run: cp .env.example .env
+
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
