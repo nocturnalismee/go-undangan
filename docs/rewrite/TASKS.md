@@ -46,7 +46,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 ## 2 — Invitation
 
 - [x] **INV-01 P0** Slug resolver, reserved names, redirects, canonical URL, 404/403/410.
-- [ ] **INV-02 P0** Publish/start/expiry, owner preview, noindex draft.
+- [x] **INV-02 P0** Publish/start/expiry, owner preview, noindex draft.
 - [ ] **INV-03 P0** Content view model dan legacy payload mapping.
 - [ ] **INV-04 P0** Theme registry: manifest validation/inheritance/sections/options/tokens/version cache.
 - [ ] **INV-15 P0** Tetapkan folder per tema (`theme.json`, preview, `assets/`, license metadata), validasi path-relative aman, build output versioned, dan helper URL aset.
