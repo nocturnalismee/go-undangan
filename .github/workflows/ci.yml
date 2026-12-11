@@ -44,6 +44,9 @@ jobs:
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      - name: Generate Wayfinder route and action types
+        run: php artisan wayfinder:generate --with-form
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
