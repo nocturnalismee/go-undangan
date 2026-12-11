@@ -24,17 +24,17 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 
 - [ ] **BASE-18 P0** Tetapkan pola vertical slice: domain/request-response contracts, ownership/policy, schema/service, UI states, dan acceptance checklist per capability.
 - [ ] **BASE-01 P0** Bootstrap Laravel 13/MySQL/environments/secrets.
-- [ ] **BASE-02 P0** Setup Vue 3 + Inertia 3 + TypeScript + Vite.
+- [x] **BASE-02 P0** Setup Vue 3 + Inertia 3 + TypeScript + Vite.
 - [ ] **BASE-03 P0** Blade SSR public layouts.
 - [ ] **BASE-04 P0** Domain modules dan coding conventions.
 - [ ] **BASE-05 P0** Session/auth lifecycle, CSRF, rate limits, errors.
 - [ ] **BASE-06 P0** Roles, policies, tenant resolver/context.
-- [ ] **BASE-07 P0** Audit trail dan safe logging.
+- [x] **BASE-07 P0** Audit trail dan safe logging.
 - [ ] **BASE-08 P0** Public/private filesystems, upload policy, URL mapping.
 - [ ] **BASE-17 P1** Laravel Filesystem abstraction dengan local persistent default, S3-compatible disk config, storage URL service, dan database reference disk/key.
 - [ ] **BASE-16 P1** Tetapkan pipeline ikon/SVG: optimasi file, sanitasi sebelum penggunaan/upload, dan metadata sumber/lisensi.
 - [ ] **BASE-09 P0** Laravel migrations dari schema kosong, factories, fixture sintetis, seed referensi idempotent, schema rules.
-- [ ] **BASE-15 P0** Buat bootstrap superadmin satu kali yang aman tanpa kredensial default; verifikasi seed dapat dijalankan ulang.
+- [x] **BASE-15 P0** Buat bootstrap superadmin satu kali yang aman tanpa kredensial default; verifikasi seed dapat dijalankan ulang.
 - [ ] **BASE-10 P0** CI checks: tests, static/format, theme validation, build, dependency review, artifact.
 - [ ] **BASE-11 P0** Staging cPanel deployment dan verify private files/source tidak public.
 - [ ] **BASE-12 P0** Backup/restore, release, cron, logs, rollback, smoke runbook.
