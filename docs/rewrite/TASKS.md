@@ -10,7 +10,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [x] **DISC-02 P0** Inventory APIs (internal/public/v1), OpenAPI, MCP, API scopes, consumers, webhooks.
 - [x] **DISC-03 P0** Map roles to pages/endpoints/actions; produce authorization matrix.
 - [x] **DISC-04 P0** ERD/data dictionary seluruh schema installer/migrator/runtime; temukan lazy DDL/schema drift.
-- [ ] **DISC-05 P0** Inventaris desain/aset tema lama untuk membangun tema baru; cek lisensi/sumber dan tetapkan mapping nama/key lama → nama/key baru yang unik. Tidak ada legacy renderer.
+- [x] **DISC-05 P0** Inventaris desain/aset tema lama untuk membangun tema baru; cek lisensi/sumber dan tetapkan mapping nama/key lama → nama/key baru yang unik. Tidak ada legacy renderer.
 - [ ] **DISC-11 P1** Tetapkan katalog ikon UI: Blade Icons sebagai sumber utama; ikon tambahan dari Dashboard Icons/SVG Repo dengan lisensi/atribusi dan sumber tercatat.
 - [ ] **DISC-06 P0** Media manifest: path, size, owner, URL, broken references, checksum.
 - [ ] **DISC-07 P0** Verify PHP >=8.3 (target 8.5), extensions, Composer/SSH, MySQL, docroot, cron, outbound HTTP, limits, disk, backup.

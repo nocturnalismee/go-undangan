@@ -118,12 +118,14 @@ The initial scan found **33 distinct table names** across installer, migrator, a
 
 ## 5. Theme and asset inventory
 
+See [THEME-INVENTORY.md](THEME-INVENTORY.md) for per-theme files, manifest and preview checksums, source/license evidence, and proposed unique rewrite names/keys. The missing source/license records are documented as unresolved asset clearance, not as permission to reuse.
+
 Repository inventory at scan time:
 
 - 21 template directories contain `theme.json` (current shared-engine manifests).
 - 9 template directories contain `template.php` (legacy renderer candidates); the current theme registry recognizes these without `theme.json` as legacy engine entries.
 - 13 template directories contain `layout.json`.
-- 6 files match license/attribution naming under the template tree; this does not establish that every asset's license/source is documented or approved.
+- 7 files match license/attribution naming under the template tree; this does not establish that every asset's license/source is documented or approved.
 - Shared template engine lives under `templates/_engine/`, with shared sections under `templates/_sections/`; root rules block direct access to these implementation directories.
 - Shared frontend resources are under `assets/css`, `assets/js`, `assets/fonts`, `assets/img`, and `assets/music`.
 - Upload folders present: `audio`, `blog`, `booking`, `gallery`, `music`, `portfolio`, `products`, `studio`, `templates`, `video` (300 files in this checkout at scan time). This is a filesystem count only; ownership, active references, privacy, broken links, and production parity have not been verified.
