@@ -28,7 +28,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [x] **BASE-03 P0** Blade SSR public layouts.
 - [x] **BASE-04 P0** Domain modules dan coding conventions.
 - [x] **BASE-05 P0** Session/auth lifecycle, CSRF, rate limits, errors.
-- [ ] **BASE-06 P0** Roles, policies, tenant resolver/context.
+- [x] **BASE-06 P0** Roles, policies, tenant resolver/context.
 - [x] **BASE-07 P0** Audit trail dan safe logging.
 - [x] **BASE-08 P0** Public/private filesystems, upload policy, URL mapping.
 - [x] **BASE-17 P1** Laravel Filesystem abstraction dengan local persistent default, S3-compatible disk config, storage URL service, dan database reference disk/key.
