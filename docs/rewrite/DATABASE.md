@@ -2,6 +2,13 @@
 
 All application schema is created by ordered Laravel migrations under `rewrite/database/migrations`. A new database must be initialized with `php artisan migrate --force`; the schema must not depend on runtime DDL or legacy tables.
 
+## Runtime and secrets
+
+- The scaffold requires PHP `^8.3` and Laravel `^13.17`; `.env.example` selects MySQL with placeholder connection values.
+- Database credentials and `APP_KEY` are environment-specific. The local `.env` is ignored by Git and must never be included in a deployment artifact.
+- PHPUnit overrides the database to in-memory SQLite for isolated CI tests. Production/staging use the MySQL connection supplied by their environment.
+- The rewrite is a greenfield app; create its MySQL database and run migrations rather than pointing it at the legacy schema.
+
 ## Schema rules
 
 - Model relationships use foreign keys. User tenant membership and audit/file ownership become nullable when the referenced account/tenant is deleted; session and job tables follow Laravel's database driver schema.
