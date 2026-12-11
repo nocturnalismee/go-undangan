@@ -1,0 +1,89 @@
+:root {
+    color-scheme: light;
+    --gu-canvas: #f5f2ec;
+    --gu-surface: #fffdf9;
+    --gu-quiet: #efe9df;
+    --gu-ink: #191512;
+    --gu-body: #3d352f;
+    --gu-muted: #6f645b;
+    --gu-line: #dcd2c4;
+    --gu-plum: #7a2e4e;
+    --gu-plum-deep: #551b33;
+    --gu-copper: #a9712f;
+    --gu-sage: #55624a;
+
+    font-family:
+        ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+        sans-serif;
+    color: var(--gu-ink);
+    background: var(--gu-canvas);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    min-width: 320px;
+    scroll-behavior: smooth;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    color: var(--gu-body);
+    background: var(--gu-canvas);
+}
+
+img,
+video,
+svg {
+    max-width: 100%;
+}
+
+a {
+    color: var(--gu-plum);
+    text-underline-offset: 0.2em;
+}
+
+a:hover {
+    color: var(--gu-plum-deep);
+}
+
+:focus-visible {
+    outline: 3px solid var(--gu-copper);
+    outline-offset: 3px;
+}
+
+.skip-link {
+    position: fixed;
+    z-index: 1000;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.75rem 1rem;
+    transform: translateY(-200%);
+    border-radius: 0.5rem;
+    color: var(--gu-surface);
+    background: var(--gu-plum-deep);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

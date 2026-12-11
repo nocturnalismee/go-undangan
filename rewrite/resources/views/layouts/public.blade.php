@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="{{ $htmlLang ?? str_replace('_', '-', app()->getLocale()) }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light">
+        <meta name="robots" content="{{ $robots ?? 'index,follow' }}">
+        <meta name="description" content="@yield('description', 'Undangan digital yang personal dan mudah dibagikan.')">
+        <link rel="canonical" href="@yield('canonical', url()->current())">
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <title>@yield('title', config('app.name', 'Go Undangan'))</title>
+        @vite('resources/css/public.css')
+        @stack('head')
+    </head>
+    <body class="gu-public @yield('body-class')">
+        <a class="skip-link" href="#main-content">Lewati ke konten</a>
+        @yield('before-main')
+        <main id="main-content">
+            @yield('content')
+        </main>
+        @yield('after-main')
+        @stack('scripts')
+    </body>
+</html>
