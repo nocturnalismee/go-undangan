@@ -6,6 +6,7 @@ use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\AuditTrail;
 use App\UserRole;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -45,6 +46,13 @@ class CreateNewUser implements CreatesNewUsers
 
             $user->tenant()->associate($tenant);
             $user->forceFill(['role' => UserRole::Client])->save();
+
+            app(AuditTrail::class)->record(
+                action: 'user.registered',
+                subject: $user,
+                metadata: ['role' => UserRole::Client->value],
+                tenantId: $tenant->getKey(),
+            );
 
             return $user;
         });

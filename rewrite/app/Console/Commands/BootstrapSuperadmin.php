@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Support\AuditTrail;
 use App\UserRole;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -76,6 +77,12 @@ class BootstrapSuperadmin extends Command
             ]);
 
             $user->forceFill(['role' => UserRole::Superadmin])->save();
+
+            app(AuditTrail::class)->record(
+                action: 'user.superadmin_bootstrapped',
+                subject: $user,
+                metadata: ['role' => UserRole::Superadmin->value],
+            );
 
             DB::table('system_bootstraps')
                 ->where('key', 'superadmin')
