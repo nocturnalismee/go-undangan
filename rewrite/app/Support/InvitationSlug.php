@@ -8,6 +8,6 @@ final class InvitationSlug
 
     public static function isValid(string $slug): bool
     {
-        return preg_match('/^'.self::ROUTE_PATTERN.'$/D', $slug) === 1;
+        return preg_match('~^'.self::ROUTE_PATTERN.'$~D', $slug) === 1;
     }
 }

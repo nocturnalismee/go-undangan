@@ -14,6 +14,7 @@ class Invitation extends Model
 {
     use SoftDeletes;
 
+    /** @return array<string, string> */
     protected function casts(): array
     {
         return [
