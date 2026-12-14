@@ -1,11 +1,26 @@
 import { animate as animeAnimate, type JSAnimation } from 'animejs/animation';
 import { createScope } from 'animejs/scope';
+import { createTimeline as animeCreateTimeline } from 'animejs/timeline';
 
 type MotionRoot = HTMLElement | SVGElement;
 
 export type MotionContext = {
     root: MotionRoot;
     animate: typeof animeAnimate;
+    timeline: typeof animeCreateTimeline;
+};
+
+type MotionPlayback = JSAnimation | ReturnType<typeof animeCreateTimeline>;
+
+const rootIsVisible = (root: MotionRoot): boolean => {
+    const rect = root.getBoundingClientRect();
+
+    return (
+        rect.bottom > 0 &&
+        rect.right > 0 &&
+        rect.top < window.innerHeight &&
+        rect.left < window.innerWidth
+    );
 };
 
 type MotionSetup = (context: MotionContext) => void | (() => void);
@@ -37,9 +52,20 @@ export function createMotionScope(
         return () => undefined;
     }
 
-    const animations = new Set<JSAnimation>();
+    const animations = new Set<MotionPlayback>();
     let isInView = false;
     let pageIsVisible = !document.hidden;
+
+    const registerPlayback = <T extends MotionPlayback>(playback: T): T => {
+        animations.add(playback);
+        void playback.then(() => animations.delete(playback));
+
+        if (!isInView || !pageIsVisible) {
+            playback.pause();
+        }
+
+        return playback;
+    };
 
     const syncPlayback = () => {
         for (const animation of animations) {
@@ -74,6 +100,7 @@ export function createMotionScope(
 
     if (observer) {
         observer.observe(root);
+        isInView = rootIsVisible(root);
     } else {
         isInView = true;
     }
@@ -96,16 +123,16 @@ export function createMotionScope(
 
         const animate: typeof animeAnimate = (...args) => {
             const animation = activeScope.execute(() => animeAnimate(...args));
-            animations.add(animation);
-            void animation.then(() => animations.delete(animation));
-            if (!isInView || !pageIsVisible) {
-                animation.pause();
-            }
 
-            return animation;
+            return registerPlayback(animation);
         };
 
-        const cleanup = setup({ root, animate });
+        const timeline: typeof animeCreateTimeline = (...args) =>
+            registerPlayback(
+                activeScope.execute(() => animeCreateTimeline(...args)),
+            );
+
+        const cleanup = setup({ root, animate, timeline });
 
         return () => {
             cleanup?.();
