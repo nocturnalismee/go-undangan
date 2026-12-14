@@ -355,6 +355,13 @@ a:hover {
     cursor: pointer;
 }
 
+@media (pointer: coarse) {
+    .gu-rsvp-choices label,
+    .gu-rsvp-check {
+        min-height: 2.75rem;
+    }
+}
+
 .gu-rsvp-honeypot {
     position: absolute;
     left: -9999px;

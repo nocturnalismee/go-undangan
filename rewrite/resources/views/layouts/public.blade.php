@@ -37,7 +37,7 @@
     <body class="gu-public @yield('body-class')">
         <a class="skip-link" href="#main-content">Lewati ke konten</a>
         @yield('before-main')
-        <main id="main-content">
+        <main id="main-content" tabindex="-1">
             @yield('content')
         </main>
         @yield('after-main')

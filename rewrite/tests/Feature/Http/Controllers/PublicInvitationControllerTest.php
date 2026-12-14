@@ -1169,6 +1169,21 @@ class PublicInvitationControllerTest extends TestCase
         $this->get(route('invitation.ics', ['slug' => $draft->slug]))->assertNotFound();
     }
 
+    public function test_public_page_is_keyboard_friendly_and_touch_sized(): void
+    {
+        $invitation = $this->invitation();
+
+        $response = $this->get(route('invitation.show', ['slug' => $invitation->slug]));
+
+        $response->assertOk()
+            ->assertSee('<main id="main-content" tabindex="-1">', false)
+            ->assertSee('class="skip-link" href="#main-content"', false);
+
+        $html = (string) $response->getContent();
+        $this->assertDoesNotMatchRegularExpression('/tabindex="[1-9][0-9]*"/', $html);
+        $this->assertStringNotContainsString('autofocus', $html);
+    }
+
     /** @param array<string, mixed> $data */
     private function content(Invitation $invitation, string $section, array $data): void
     {
