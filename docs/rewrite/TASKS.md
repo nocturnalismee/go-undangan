@@ -54,7 +54,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [x] **INV-06 P0** Shared sections/helpers/theme asset URL.
 - [x] **INV-07 P0** Guest tokens, personalization, tracking, privacy/fallback. Contract: [guest links](INVITATION-GUEST-LINKS.md).
 - [x] **INV-08 P0** RSVP/wishes validation, rate limit, duplicate policy, tenant scope.
-- [ ] **INV-09 P1** Gallery/video/music/gifts/maps dan optional-media fallback.
+- [x] **INV-09 P1** Gallery/video/music/gifts/maps dan optional-media fallback.
 - [ ] **INV-10 P1** Open Graph/SEO, sitemap dependencies, ICS.
 - [ ] **INV-11 P0** Visual fixtures untuk semua tema aktif dan legacy yang diperlukan.
 - [ ] **INV-12 P1** Responsive/mobile, reduced motion, keyboard, media optimization.
