@@ -31,7 +31,7 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <title>{{ $__env->yieldContent('title', config('app.name', 'Go Undangan')) }}</title>
-        @vite('resources/css/public.css')
+        @vite(['resources/css/public.css', 'resources/js/public.ts'])
         @stack('head')
     </head>
     <body class="gu-public @yield('body-class')">

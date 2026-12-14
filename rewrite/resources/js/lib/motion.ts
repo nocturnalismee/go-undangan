@@ -3,7 +3,7 @@ import { createScope } from 'animejs/scope';
 
 type MotionRoot = HTMLElement | SVGElement;
 
-type MotionContext = {
+export type MotionContext = {
     root: MotionRoot;
     animate: typeof animeAnimate;
 };

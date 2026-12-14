@@ -1267,6 +1267,19 @@ class PublicInvitationControllerTest extends TestCase
         ]);
     }
 
+    public function test_public_page_loads_the_public_motion_entry(): void
+    {
+        $manifest = json_decode((string) file_get_contents(public_path('build/manifest.json')), true, flags: JSON_THROW_ON_ERROR);
+        $entry = is_array($manifest) ? ($manifest['resources/js/public.ts'] ?? null) : null;
+        $this->assertIsArray($entry);
+        $file = $entry['file'] ?? null;
+        $this->assertIsString($file);
+
+        $this->get(route('invitation.show', ['slug' => $this->invitation()->slug]))
+            ->assertOk()
+            ->assertSee('/build/'.$file, false);
+    }
+
     /** @return array{0: string, 1: string} */
     private function issueLink(InvitationGuest $guest): array
     {

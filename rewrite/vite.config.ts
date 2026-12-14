@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/css/public.css',
                 'resources/js/app.ts',
+                'resources/js/public.ts',
             ],
             refresh: true,
             fonts: [
