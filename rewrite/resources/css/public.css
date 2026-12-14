@@ -185,6 +185,7 @@ a:hover {
     color: var(--gu-muted);
     font-family: var(--gu-display);
     font-size: 1.15rem;
+    overflow-wrap: anywhere;
 }
 
 .gu-invitation-link {
@@ -219,6 +220,7 @@ a:hover {
 
 .gu-couple-card,
 .gu-event-card {
+    min-width: 0;
     padding: clamp(1.25rem, 4vw, 2rem);
     border: 1px solid color-mix(in srgb, var(--gu-ink) 14%, transparent);
     border-radius: 1.2rem;
@@ -229,17 +231,20 @@ a:hover {
 .gu-event-card h3 {
     margin: 0.65rem 0;
     font-size: clamp(1.4rem, 3vw, 2rem);
+    overflow-wrap: anywhere;
 }
 
 .gu-couple-card p:not(.gu-eyebrow),
 .gu-event-card p {
     color: var(--gu-muted);
     line-height: 1.7;
+    overflow-wrap: anywhere;
 }
 
 .gu-event-time {
     color: var(--gu-accent) !important;
     font-weight: 650;
+    overflow-wrap: anywhere;
 }
 
 .gu-invitation-closing {
@@ -482,6 +487,19 @@ a:hover {
     }
 }
 
+@media (max-width: 480px) {
+    .gu-invitation-cover,
+    .gu-invitation-section {
+        padding-right: 1rem;
+        padding-left: 1rem;
+    }
+
+    .gu-gift-accounts,
+    .gu-wishlist {
+        grid-template-columns: 1fr;
+    }
+}
+
 .gu-gallery {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -489,6 +507,7 @@ a:hover {
 }
 
 .gu-gallery-item {
+    min-width: 0;
     margin: 0;
     overflow: hidden;
     background: var(--gu-surface);
@@ -502,6 +521,7 @@ a:hover {
     height: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
+    overflow-wrap: anywhere;
 }
 
 .gu-gallery-item figcaption {
@@ -566,7 +586,9 @@ a:hover {
 }
 
 .gu-gift-card {
+    min-width: 0;
     padding: 1rem 1.15rem;
+    overflow-wrap: anywhere;
     background: var(--gu-surface);
     border: 1px solid var(--gu-line);
     border-radius: 1rem;
@@ -620,6 +642,7 @@ a:hover {
 
 .gu-wishlist-item {
     display: grid;
+    min-width: 0;
     gap: 0.45rem;
     align-content: start;
     padding: 1rem 1.15rem;
