@@ -14,6 +14,7 @@ use App\Support\InvitationRsvpService;
 use App\Support\InvitationViewModel;
 use App\Support\ThemeAssetUrls;
 use App\Support\ThemeRegistry;
+use App\Support\ThemeStyle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -209,7 +210,7 @@ class PublicInvitationController extends Controller
             abort(503);
         }
 
-        $style = $this->themeStyle($theme['tokens'] ?? []);
+        $style = ThemeStyle::inline($theme['tokens'] ?? []);
         $rsvpDeadline = (string) ($page['settings']['rsvp_deadline'] ?? '');
         $rsvpOpen = (bool) ($page['settings']['rsvp_enabled'] ?? true)
             && ($rsvpDeadline === '' || $rsvpDeadline >= now()->toDateString());
@@ -319,21 +320,5 @@ class PublicInvitationController extends Controller
         $response->header('X-Robots-Tag', 'noindex, nofollow')
             ->header('Referrer-Policy', 'no-referrer')
             ->header('Cache-Control', 'private, no-store, max-age=0');
-    }
-
-    private function themeStyle(mixed $tokens): string
-    {
-        if (! is_array($tokens)) {
-            return '';
-        }
-
-        $styles = [];
-        foreach ($tokens as $key => $value) {
-            if (is_string($key) && is_string($value)) {
-                $styles[] = '--theme-'.str_replace('.', '-', $key).':'.$value;
-            }
-        }
-
-        return implode(';', $styles);
     }
 }
