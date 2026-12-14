@@ -14,6 +14,7 @@ class InvitationViewModel
      * @return array{
      *     title: string,
      *     couple_names: string,
+     *     guest_name: string,
      *     groom: array{name: string, full_name: string, bio: string, photo: string, instagram: string},
      *     bride: array{name: string, full_name: string, bio: string, photo: string, instagram: string},
      *     family: array<string, mixed>,
@@ -21,7 +22,7 @@ class InvitationViewModel
      *     events: list<array{key: string, title: string, date: string, time_start: string, time_end: string, venue: string, address: string, maps_url: string, note: string}>
      * }
      */
-    public function make(Invitation $invitation): array
+    public function make(Invitation $invitation, string $guestName = ''): array
     {
         $sections = $invitation->contents
             ->mapWithKeys(fn (InvitationContent $content): array => [
@@ -49,6 +50,7 @@ class InvitationViewModel
         return [
             'title' => $title,
             'couple_names' => $coupleNames,
+            'guest_name' => $guestName,
             'groom' => $groom,
             'bride' => $bride,
             'family' => $family,

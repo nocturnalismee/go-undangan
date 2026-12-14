@@ -180,6 +180,13 @@ a:hover {
     line-height: 1.8;
 }
 
+.gu-personal-greeting {
+    margin: 0 0 1.25rem;
+    color: var(--gu-muted);
+    font-family: var(--gu-display);
+    font-size: 1.15rem;
+}
+
 .gu-invitation-link {
     display: inline-flex;
     min-height: 2.75rem;

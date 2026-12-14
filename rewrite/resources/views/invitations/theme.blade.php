@@ -3,7 +3,7 @@
 @section('title', $invitation['title'].' | Go Undangan')
 @section('description', $invitation['couple_names'] ?: 'Undangan digital Go Undangan.')
 @section('canonical', $canonicalUrl ?? '')
-@section('robots', $isPreview ? 'noindex,nofollow' : 'index,follow')
+@section('robots', $isPreview || $isPersonalized ? 'noindex,nofollow' : 'index,follow')
 @section('body-class', 'gu-invitation-page')
 
 @section('content')

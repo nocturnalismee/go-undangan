@@ -49,4 +49,10 @@ class Invitation extends Model
     {
         return $this->hasMany(InvitationContent::class);
     }
+
+    /** @return HasMany<InvitationGuest, $this> */
+    public function guests(): HasMany
+    {
+        return $this->hasMany(InvitationGuest::class);
+    }
 }

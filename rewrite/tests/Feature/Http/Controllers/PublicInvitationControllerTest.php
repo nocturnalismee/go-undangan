@@ -1,0 +1,296 @@
+<?php
+
+namespace Tests\Feature\Http\Controllers;
+
+use App\Enums\InvitationStatus;
+use App\Models\Invitation;
+use App\Models\InvitationGuest;
+use App\Models\InvitationSlugRedirect;
+use App\Models\Tenant;
+use App\Models\User;
+use App\Support\InvitationGuestLinks;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+class PublicInvitationControllerTest extends TestCase
+{
+    use LazilyRefreshDatabase;
+
+    private InvitationGuestLinks $guestLinks;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->guestLinks = app(InvitationGuestLinks::class);
+    }
+
+    public function test_personal_link_greets_the_guest_and_marks_the_response_private(): void
+    {
+        $invitation = $this->invitation();
+        $guest = $this->guest($invitation, ['name' => 'Budi & Keluarga']);
+        [$url, $token] = $this->issueLink($guest);
+
+        $response = $this->get($url);
+
+        $response->assertOk()
+            ->assertSee('Kepada Yth. Budi & Keluarga')
+            ->assertSee('<meta name="robots" content="noindex,nofollow">', false)
+            ->assertSee('<link rel="canonical" href="'.route('invitation.show', ['slug' => $invitation->slug]).'">', false)
+            ->assertDontSee($token, false)
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertHeader('Referrer-Policy', 'no-referrer');
+
+        $this->assertStringContainsString('private', (string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_personal_link_stores_only_a_hash_and_rotation_invalidates_the_old_link(): void
+    {
+        $invitation = $this->invitation();
+        $guest = $this->guest($invitation);
+        [$oldUrl, $oldToken] = $this->issueLink($guest);
+
+        $this->assertSame(hash('sha256', $oldToken), $guest->fresh()?->token_hash);
+        $this->assertDatabaseMissing('invitation_guests', ['token_hash' => $oldToken]);
+
+        [$newUrl, $newToken] = $this->issueLink($guest->fresh());
+
+        $this->assertNotSame($oldToken, $newToken);
+        $this->assertSame(hash('sha256', $newToken), $guest->fresh()?->token_hash);
+        $this->get($oldUrl)->assertOk()->assertDontSee('Kepada Yth. Budi Santoso');
+        $this->get($newUrl)->assertOk()->assertSee('Kepada Yth. Budi Santoso');
+    }
+
+    public function test_invalid_cross_invitation_token_falls_back_to_the_sanitized_to_greeting(): void
+    {
+        $firstInvitation = $this->invitation();
+        $firstGuest = $this->guest($firstInvitation);
+        [, $token] = $this->issueLink($firstGuest);
+        $secondInvitation = $this->invitation();
+
+        $response = $this->get(route('invitation.show', [
+            'slug' => $secondInvitation->slug,
+            'g' => $token,
+            'to' => '<b>Budi</b>',
+        ]));
+
+        $response->assertOk()
+            ->assertSee('Kepada Yth. Budi')
+            ->assertDontSee('<b>Budi</b>', false)
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+
+        $this->assertSame(0, $firstGuest->fresh()?->open_count);
+        $this->assertDatabaseCount('invitation_guests', 1);
+
+        $this->get(route('invitation.show', ['slug' => $secondInvitation->slug, 'g' => Str::random(40)]))
+            ->assertOk()
+            ->assertDontSee('Kepada Yth.');
+    }
+
+    public function test_to_greeting_strips_tags_control_characters_and_caps_at_80_characters(): void
+    {
+        $invitation = $this->invitation();
+
+        $this->get(route('invitation.show', ['slug' => $invitation->slug, 'to' => "<b>Budi</b>\nKeluarga\tBesar"]))
+            ->assertOk()
+            ->assertSee('Kepada Yth. Budi Keluarga Besar')
+            ->assertDontSee('<b>Budi</b>', false);
+
+        $this->get(route('invitation.show', ['slug' => $invitation->slug, 'to' => str_repeat('a', 100)]))
+            ->assertOk()
+            ->assertSee(str_repeat('a', 80))
+            ->assertDontSee(str_repeat('a', 81));
+
+        $this->get(route('invitation.show', ['slug' => $invitation->slug, 'to' => ['Budi']]))
+            ->assertOk()
+            ->assertDontSee('Kepada Yth.');
+
+        $this->assertDatabaseCount('invitation_guests', 0);
+    }
+
+    public function test_valid_personal_link_records_the_first_open_and_counts_later_opens(): void
+    {
+        $this->travelTo('2026-01-01 10:00:00');
+        $invitation = $this->invitation();
+        $guest = $this->guest($invitation);
+        [$url] = $this->issueLink($guest);
+
+        $this->get($url)->assertOk();
+
+        $guest->refresh();
+        $this->assertSame(1, $guest->open_count);
+        $this->assertSame('2026-01-01 10:00:00', $guest->opened_at?->toDateTimeString());
+
+        $this->travel(5)->seconds();
+        $this->get($url)->assertOk();
+
+        $guest->refresh();
+        $this->assertSame(2, $guest->open_count);
+        $this->assertSame('2026-01-01 10:00:00', $guest->opened_at?->toDateTimeString());
+    }
+
+    public function test_ud_frame_suppresses_open_tracking(): void
+    {
+        $invitation = $this->invitation();
+        $guest = $this->guest($invitation);
+        [$url] = $this->issueLink($guest);
+
+        $this->get($url)->assertOk();
+        $this->travel(5)->seconds();
+        $this->get($url.'&ud_frame=1')->assertOk()->assertSee('Kepada Yth. Budi Santoso');
+
+        $guest->refresh();
+        $this->assertSame(1, $guest->open_count);
+    }
+
+    public function test_public_invitation_without_personal_parameters_remains_indexable(): void
+    {
+        $invitation = $this->invitation();
+
+        $response = $this->get(route('invitation.show', ['slug' => $invitation->slug]));
+
+        $response->assertOk()
+            ->assertSee('<meta name="robots" content="index,follow">', false)
+            ->assertDontSee('Kepada Yth.')
+            ->assertHeader('X-Robots-Tag', 'index, follow');
+
+        $this->assertStringNotContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_private_errors_keep_privacy_headers_for_personalized_urls(): void
+    {
+        $token = Str::random(40);
+
+        $this->get('/tidak-ada?g='.$token)
+            ->assertNotFound()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertHeader('Referrer-Policy', 'no-referrer');
+
+        $this->get('/tidak-ada')->assertNotFound();
+
+        $draft = $this->invitation(['status' => InvitationStatus::Draft, 'published_at' => null]);
+        $this->get(route('invitation.show', ['slug' => $draft->slug, 'to' => 'Budi']))
+            ->assertForbidden()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+
+        $expired = $this->invitation(['expires_at' => now()->subMinute()]);
+        $this->get(route('invitation.show', ['slug' => $expired->slug, 'g' => $token]))
+            ->assertStatus(410)
+            ->assertHeader('Referrer-Policy', 'no-referrer');
+    }
+
+    public function test_slug_redirect_with_personal_parameters_keeps_privacy_headers(): void
+    {
+        $invitation = $this->invitation();
+        InvitationSlugRedirect::query()->create([
+            'old_slug' => 'undangan-lama',
+            'invitation_id' => $invitation->getKey(),
+        ]);
+
+        $response = $this->get('/undangan-lama?to=Budi');
+
+        $response->assertRedirect(route('invitation.show', ['slug' => $invitation->slug]).'?to=Budi')
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertHeader('Referrer-Policy', 'no-referrer');
+
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_preview_requires_authentication_and_is_never_indexable(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $invitation = $this->invitation([
+            'tenant_id' => $tenant->getKey(),
+            'status' => InvitationStatus::Draft,
+            'published_at' => null,
+        ]);
+        $owner = User::factory()->create(['tenant_id' => $tenant->getKey()]);
+
+        $this->get(route('invitation.preview', ['slug' => $invitation->slug]))->assertRedirect();
+
+        $response = $this->actingAs($owner)->get(route('invitation.preview', ['slug' => $invitation->slug]));
+
+        $response->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertHeader('Referrer-Policy', 'no-referrer');
+
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_preview_forbids_a_client_from_another_tenant(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $invitation = $this->invitation([
+            'tenant_id' => $tenant->getKey(),
+            'status' => InvitationStatus::Draft,
+            'published_at' => null,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('invitation.preview', ['slug' => $invitation->slug]))
+            ->assertForbidden();
+    }
+
+    public function test_guest_contact_fields_and_token_are_not_projected_into_the_page(): void
+    {
+        $invitation = $this->invitation();
+        $guest = $this->guest($invitation, [
+            'name' => 'Budi Santoso',
+            'phone' => '081234567890',
+            'notes' => 'Tamu VIP',
+        ]);
+        [$url, $token] = $this->issueLink($guest);
+
+        $this->get($url)
+            ->assertOk()
+            ->assertSee('Budi Santoso')
+            ->assertDontSee('081234567890')
+            ->assertDontSee('Tamu VIP')
+            ->assertDontSee($token, false);
+    }
+
+    public function test_guest_name_is_escaped_in_the_greeting(): void
+    {
+        $invitation = $this->invitation();
+        $guest = $this->guest($invitation, ['name' => '<script>alert("xss")</script>']);
+        [$url] = $this->issueLink($guest);
+
+        $this->get($url)
+            ->assertOk()
+            ->assertSee('&lt;script&gt;', false)
+            ->assertDontSee('<script>alert("xss")</script>', false);
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function invitation(array $attributes = []): Invitation
+    {
+        return Invitation::query()->create([
+            'tenant_id' => Tenant::factory()->create()->getKey(),
+            'slug' => 'undangan-'.Str::lower(Str::random(10)),
+            'status' => InvitationStatus::Published,
+            'published_at' => now()->subMinute(),
+            ...$attributes,
+        ]);
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function guest(Invitation $invitation, array $attributes = []): InvitationGuest
+    {
+        return InvitationGuest::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'name' => 'Budi Santoso',
+            ...$attributes,
+        ]);
+    }
+
+    /** @return array{0: string, 1: string} */
+    private function issueLink(InvitationGuest $guest): array
+    {
+        $url = $this->guestLinks->issue($guest);
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+
+        return [$url, (string) $query['g']];
+    }
+}
