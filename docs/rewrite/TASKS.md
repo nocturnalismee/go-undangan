@@ -56,7 +56,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [x] **INV-08 P0** RSVP/wishes validation, rate limit, duplicate policy, tenant scope.
 - [x] **INV-09 P1** Gallery/video/music/gifts/maps dan optional-media fallback.
 - [x] **INV-10 P1** Open Graph/SEO, sitemap dependencies, ICS.
-- [ ] **INV-11 P0** Visual fixtures untuk semua tema aktif dan legacy yang diperlukan.
+- [x] **INV-11 P0** Visual fixtures untuk semua tema aktif dan legacy yang diperlukan.
 - [ ] **INV-12 P1** Responsive/mobile, reduced motion, keyboard, media optimization.
 - [ ] **INV-13 P1** Hubungkan allowlisted theme motion presets dari theme.json ke adapter; jangan eksekusi JavaScript tema arbitrer.
 - [ ] **INV-14 P1** Terapkan timeline/ornament motion pada tema baru yang membutuhkannya; konten dan kontrol tetap berfungsi tanpa animasi.
