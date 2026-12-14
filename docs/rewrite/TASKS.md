@@ -60,6 +60,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [x] **INV-12 P1** Responsive/mobile, reduced motion, keyboard, media optimization.
 - [x] **INV-13 P1** Hubungkan allowlisted theme motion presets dari theme.json ke adapter; jangan eksekusi JavaScript tema arbitrer.
 - [x] **INV-14 P1** Terapkan timeline/ornament motion pada tema baru yang membutuhkannya; konten dan kontrol tetap berfungsi tanpa animasi.
+- [ ] **INV-16 P1** Rancang ulang visual tema `rw-purnama-pesisir`: arah seni, tipografi, komposisi cover, ornamen pesisir, kepadatan section, dan tampilan dengan foto asli maupun fallback.
 
 **Done:** seluruh tema katalog baru menggunakan `theme.json`; URL/guest links/RSVP memenuhi compatibility contract yang dipilih.
 
@@ -134,7 +135,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [ ] **INIT-02 P0** Seed role/permission, konfigurasi dasar, dan katalog referensi yang disetujui secara idempotent.
 - [ ] **INIT-03 P0** Bootstrap akun superadmin pertama melalui proses aman satu kali, tanpa default credentials.
 - [ ] **INIT-04 P0** Buat synthetic fixtures untuk local/staging; pastikan tidak ada data pribadi/rahasia.
-- [ ] **INIT-05 P0** Adaptasi desain/aset tema lama ke tema `theme.json` baru; catat lisensi/sumber, pastikan nama/key berbeda dari tema lama dan unik, lalu validasi checksum dan URL.
+- [ ] **INIT-05 P0** Adaptasi 29 tema lama ([theme inventory](THEME-INVENTORY.md): 27 adapt + 2 menunggu review visual) ke tema `theme.json` baru; catat lisensi/sumber, pastikan nama/key berbeda dari tema lama dan unik, lalu validasi checksum dan URL. Task ini butuh plan gelombang sendiri sebelum dieksekusi; urutan tema dan batas tiap gelombang ditetapkan di plan tersebut.
 - [ ] **INIT-06 P0** Rehearsal deploy dari database kosong, storage kosong, dan konfigurasi environment baru.
 - [ ] **INIT-07 P0** Uji backup/restore database dan files, dokumentasikan launch/rollback runbook.
 - [ ] **INIT-08 P0** Validasi compatibility matrix URL/API/webhook dan smoke checks sebelum DNS/domain launch.
