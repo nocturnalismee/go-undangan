@@ -109,4 +109,26 @@ class ThemeFixtureTest extends TestCase
 
         app(ThemeFixtureRenderer::class)->renderKey('rw-missing-theme');
     }
+
+    public function test_renderer_emits_an_allowlisted_motion_preset(): void
+    {
+        $theme = app(ThemeRegistry::class)->find('rw-purnama-pesisir');
+        $this->assertIsArray($theme);
+        $theme['motion'] = ['preset' => 'fade-rise'];
+
+        $html = app(ThemeFixtureRenderer::class)->render($theme);
+
+        $this->assertStringContainsString('data-motion-preset="fade-rise"', $html);
+    }
+
+    public function test_catalog_fixture_stays_static_without_a_declared_preset(): void
+    {
+        $html = app(ThemeFixtureRenderer::class)->renderKey('rw-purnama-pesisir');
+        $this->assertStringNotContainsString('data-motion-preset', $html);
+
+        $theme = app(ThemeRegistry::class)->find('rw-purnama-pesisir');
+        $this->assertIsArray($theme);
+        $theme['motion'] = ['preset' => 'unknown'];
+        $this->assertStringNotContainsString('data-motion-preset', app(ThemeFixtureRenderer::class)->render($theme));
+    }
 }
