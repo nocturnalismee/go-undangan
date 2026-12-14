@@ -5,7 +5,15 @@
     "extends": null,
     "preview": "preview.svg",
     "assets": { "moon": "assets/moon.svg" },
-    "sections": ["cover", "couple", "family", "events", "rsvp", "closing", "footer"],
+    "sections": [
+        "cover",
+        "couple",
+        "family",
+        "events",
+        "rsvp",
+        "closing",
+        "footer"
+    ],
     "options": {
         "show_family": { "type": "boolean", "default": true },
         "event_layout": {
