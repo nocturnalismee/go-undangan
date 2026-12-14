@@ -46,15 +46,28 @@ class PublicStylesheetTest extends TestCase
 
         $rules = $this->rules($smallPhone[1]);
 
-        foreach (['.gu-gift-accounts', '.gu-wishlist'] as $selector) {
-            $this->assertArrayHasKey($selector, $rules);
-            $this->assertStringContainsString('grid-template-columns: 1fr;', $rules[$selector]);
-        }
-
         foreach (['.gu-invitation-cover', '.gu-invitation-section'] as $selector) {
             $this->assertArrayHasKey($selector, $rules);
             $this->assertStringContainsString('padding-right: 1rem;', $rules[$selector]);
             $this->assertStringContainsString('padding-left: 1rem;', $rules[$selector]);
+        }
+
+        preg_match(
+            '/@media \(max-width: 640px\) \{(.*?)\n\}/s',
+            $stylesheet,
+            $mobile,
+        );
+
+        $this->assertNotEmpty($mobile, 'Expected a max-width 640px media query.');
+
+        $mobileRules = $this->rules($mobile[1]);
+
+        foreach ([
+            '.gu-invitation .gu-gift-accounts',
+            '.gu-invitation .gu-wishlist',
+        ] as $selector) {
+            $this->assertArrayHasKey($selector, $mobileRules);
+            $this->assertStringContainsString('grid-template-columns: 1fr;', $mobileRules[$selector]);
         }
     }
 
@@ -66,6 +79,7 @@ class PublicStylesheetTest extends TestCase
             '.gu-couple-card',
             '.gu-event-card',
             '.gu-gallery-item',
+            '.gu-wish',
             '.gu-wishlist-item',
         ] as $selector) {
             $this->assertArrayHasKey($selector, $rules);
@@ -73,17 +87,39 @@ class PublicStylesheetTest extends TestCase
         }
 
         foreach ([
+            '.gu-invitation h1',
             '.gu-personal-greeting',
             '.gu-couple-card h3',
             '.gu-event-card h3',
             '.gu-couple-card p:not(.gu-eyebrow)',
             '.gu-event-card p',
             '.gu-event-time',
-            '.gu-gallery-item img',
+            '.gu-closing-names',
+            '.gu-gallery-item figcaption',
             '.gu-gift-card',
+            '.gu-wish',
+            '.gu-wishlist-name',
         ] as $selector) {
             $this->assertArrayHasKey($selector, $rules);
             $this->assertStringContainsString('overflow-wrap: anywhere;', $rules[$selector]);
+        }
+    }
+
+    public function test_coarse_pointers_get_touch_sized_rsvp_labels(): void
+    {
+        preg_match(
+            '/@media \(pointer: coarse\) \{(.*?)\n\}/s',
+            $this->stylesheet(),
+            $coarsePointer,
+        );
+
+        $this->assertNotEmpty($coarsePointer, 'Expected a pointer coarse media query.');
+
+        $rules = $this->rules($coarsePointer[1]);
+
+        foreach (['.gu-rsvp-choices label', '.gu-rsvp-check'] as $selector) {
+            $this->assertArrayHasKey($selector, $rules);
+            $this->assertStringContainsString('min-height: 2.75rem;', $rules[$selector]);
         }
     }
 }

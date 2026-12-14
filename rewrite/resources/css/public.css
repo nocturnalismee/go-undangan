@@ -120,6 +120,7 @@ a:hover {
     margin: 0.5rem auto 1.5rem;
     font-size: clamp(2.6rem, 8vw, 5.5rem);
     letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
 }
 
 .gu-invitation h2 {
@@ -267,6 +268,7 @@ a:hover {
     color: var(--gu-accent);
     font-family: var(--gu-display);
     font-size: 1.5rem;
+    overflow-wrap: anywhere;
 }
 
 .gu-invitation-footer {
@@ -438,10 +440,12 @@ a:hover {
 }
 
 .gu-wish {
+    min-width: 0;
     padding: 1rem 1.15rem;
     background: var(--gu-surface);
     border: 1px solid var(--gu-line);
     border-radius: 1rem;
+    overflow-wrap: anywhere;
 }
 
 .gu-wish-name {
@@ -482,7 +486,12 @@ a:hover {
         height: 16rem;
     }
 
-    .gu-gallery {
+    .gu-invitation .gu-gallery {
+        grid-template-columns: 1fr;
+    }
+
+    .gu-invitation .gu-gift-accounts,
+    .gu-invitation .gu-wishlist {
         grid-template-columns: 1fr;
     }
 }
@@ -492,11 +501,6 @@ a:hover {
     .gu-invitation-section {
         padding-right: 1rem;
         padding-left: 1rem;
-    }
-
-    .gu-gift-accounts,
-    .gu-wishlist {
-        grid-template-columns: 1fr;
     }
 }
 
@@ -521,13 +525,13 @@ a:hover {
     height: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    overflow-wrap: anywhere;
 }
 
 .gu-gallery-item figcaption {
     padding: 0.75rem 0.9rem;
     color: var(--gu-muted);
     font-size: 0.85rem;
+    overflow-wrap: anywhere;
 }
 
 .gu-video-frame {
@@ -655,6 +659,7 @@ a:hover {
     margin: 0;
     color: var(--gu-ink);
     font-weight: 700;
+    overflow-wrap: anywhere;
 }
 
 .gu-wishlist-note {
