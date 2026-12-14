@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\InvitationStatus;
+use App\Enums\RsvpAttendance;
 use App\Models\Invitation;
+use App\Models\InvitationGuest;
 use App\Models\InvitationSlugRedirect;
 use App\Support\InvitationGuestLinks;
+use App\Support\InvitationRsvpService;
 use App\Support\InvitationViewModel;
 use App\Support\ThemeAssetUrls;
 use App\Support\ThemeRegistry;
@@ -13,6 +16,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class PublicInvitationController extends Controller
 {
@@ -21,6 +25,7 @@ class PublicInvitationController extends Controller
         private readonly ThemeRegistry $themes,
         private readonly ThemeAssetUrls $themeAssetUrls,
         private readonly InvitationGuestLinks $guestLinks,
+        private readonly InvitationRsvpService $rsvpService,
     ) {}
 
     public function show(Request $request, string $slug): Response|RedirectResponse
@@ -59,6 +64,10 @@ class PublicInvitationController extends Controller
         }
 
         $guest = $this->guestLinks->resolve($invitation, $request->query('g'));
+        if ($guest !== null) {
+            $request->session()->put($this->guestSessionKey($invitation), $guest->getKey());
+        }
+
         if ($guest !== null && ! $request->boolean('ud_frame')) {
             $this->guestLinks->recordOpen($guest);
         }
@@ -67,6 +76,80 @@ class PublicInvitationController extends Controller
         $isPersonalized = $guest !== null || $this->hasPersonalQuery($request);
 
         return $this->render($invitation, false, $guestName, $isPersonalized);
+    }
+
+    public function storeRsvp(Request $request, string $slug): RedirectResponse
+    {
+        $invitation = Invitation::query()->with('contents')->where('slug', $slug)->first();
+
+        if ($invitation === null) {
+            $redirect = InvitationSlugRedirect::query()
+                ->with('invitation')
+                ->where('old_slug', $slug)
+                ->first();
+
+            if ($redirect?->invitation !== null) {
+                return redirect()->to(route('invitation.rsvp', ['slug' => $redirect->invitation->slug]), 308);
+            }
+
+            abort(404);
+        }
+
+        if ($invitation->expires_at?->lessThanOrEqualTo(now())) {
+            abort(410);
+        }
+
+        if ($invitation->status !== InvitationStatus::Published
+            || $invitation->published_at === null
+            || ($invitation->starts_at !== null && $invitation->starts_at->isFuture())) {
+            abort(403);
+        }
+
+        $settings = $this->viewModel->settings($invitation);
+
+        if ($request->filled('website')) {
+            return $this->rsvpSuccess($invitation, true);
+        }
+
+        if (! $settings['rsvp_enabled']) {
+            abort(403);
+        }
+
+        if ($settings['rsvp_deadline'] !== '' && $settings['rsvp_deadline'] < now()->toDateString()) {
+            abort(403);
+        }
+
+        $request->merge([
+            'name' => $this->rsvpService->cleanName($request->input('name')),
+            'phone' => $this->rsvpService->normalizePhone($request->input('phone')),
+        ]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:100'],
+            'phone' => ['nullable', 'string', 'digits_between:8,16'],
+            'attendance' => ['required', Rule::enum(RsvpAttendance::class)],
+            'guest_count' => ['nullable', 'integer', 'min:1', 'max:'.$settings['rsvp_max_pax']],
+            'message' => ['nullable', 'string', 'max:500'],
+            'show_in_wall' => ['nullable', 'boolean'],
+            'website' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $rsvp = $this->rsvpService->submit(
+            $invitation,
+            $this->sessionGuest($request, $invitation),
+            [
+                'name' => $validated['name'],
+                'phone' => $validated['phone'] ?? null,
+                'attendance' => $validated['attendance'],
+                'guest_count' => $validated['guest_count'] ?? 1,
+                'message' => $validated['message'] ?? null,
+                'show_in_wall' => $request->boolean('show_in_wall'),
+            ],
+            $request->ip(),
+            $settings['rsvp_max_pax'],
+        );
+
+        return $this->rsvpSuccess($invitation, (bool) $rsvp->wasRecentlyCreated);
     }
 
     public function preview(string $slug): Response
@@ -105,6 +188,29 @@ class PublicInvitationController extends Controller
         }
 
         return $response;
+    }
+
+    private function guestSessionKey(Invitation $invitation): string
+    {
+        return 'invitation_guest.'.$invitation->getKey();
+    }
+
+    private function sessionGuest(Request $request, Invitation $invitation): ?InvitationGuest
+    {
+        $guestId = $request->session()->get($this->guestSessionKey($invitation));
+
+        if (! is_numeric($guestId)) {
+            return null;
+        }
+
+        return $invitation->guests()->whereKey((int) $guestId)->first();
+    }
+
+    private function rsvpSuccess(Invitation $invitation, bool $created): RedirectResponse
+    {
+        return redirect()
+            ->to(route('invitation.show', ['slug' => $invitation->slug]).'#rsvp')
+            ->with('status', $created ? 'Terima kasih! RSVP Anda telah diterima.' : 'Terima kasih! Konfirmasi Anda telah diperbarui.');
     }
 
     private function guestName(mixed $value): string

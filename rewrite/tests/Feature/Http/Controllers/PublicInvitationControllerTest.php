@@ -3,8 +3,10 @@
 namespace Tests\Feature\Http\Controllers;
 
 use App\Enums\InvitationStatus;
+use App\Enums\RsvpAttendance;
 use App\Models\Invitation;
 use App\Models\InvitationGuest;
+use App\Models\InvitationRsvp;
 use App\Models\InvitationSlugRedirect;
 use App\Models\Tenant;
 use App\Models\User;
@@ -261,6 +263,163 @@ class PublicInvitationControllerTest extends TestCase
             ->assertOk()
             ->assertSee('&lt;script&gt;', false)
             ->assertDontSee('<script>alert("xss")</script>', false);
+    }
+
+    public function test_valid_rsvp_submit_stores_the_guest_and_redirects_back_to_the_section(): void
+    {
+        $invitation = $this->invitation();
+
+        $response = $this->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => 'Budi Santoso',
+            'phone' => '+62 812-3456-7890',
+            'attendance' => 'hadir',
+            'guest_count' => '2',
+            'message' => 'Selamat ya!',
+            'show_in_wall' => '1',
+        ]);
+
+        $response->assertRedirect(route('invitation.show', ['slug' => $invitation->slug]).'#rsvp')
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('invitation_rsvps', [
+            'invitation_id' => $invitation->getKey(),
+            'name' => 'Budi Santoso',
+            'phone' => '6281234567890',
+            'attendance' => 'hadir',
+            'guest_count' => 2,
+            'message' => 'Selamat ya!',
+            'show_in_wall' => true,
+            'guest_id' => null,
+        ]);
+    }
+
+    public function test_rsvp_submit_rejects_invalid_and_blank_input(): void
+    {
+        $invitation = $this->invitation();
+        $url = route('invitation.show', ['slug' => $invitation->slug]);
+
+        $response = $this->from($url)->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => '<b></b>',
+            'phone' => '123',
+            'attendance' => 'mungkin',
+            'guest_count' => '6',
+            'message' => str_repeat('a', 501),
+        ]);
+
+        $response->assertRedirect($url)
+            ->assertSessionHasErrors(['name', 'phone', 'attendance', 'guest_count', 'message']);
+
+        $this->assertDatabaseCount('invitation_rsvps', 0);
+    }
+
+    public function test_non_attending_rsvp_stores_zero_guests(): void
+    {
+        $invitation = $this->invitation();
+
+        $this->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => 'Budi Santoso',
+            'attendance' => 'tidak_hadir',
+            'guest_count' => '4',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('invitation_rsvps', [
+            'invitation_id' => $invitation->getKey(),
+            'attendance' => 'tidak_hadir',
+            'guest_count' => 0,
+        ]);
+    }
+
+    public function test_personal_link_session_updates_the_same_guest_rsvp(): void
+    {
+        $invitation = $this->invitation();
+        $guest = $this->guest($invitation);
+        [$url] = $this->issueLink($guest);
+
+        $this->get($url)->assertOk();
+
+        $this->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => 'Budi Santoso',
+            'attendance' => 'hadir',
+            'guest_count' => '2',
+            'message' => 'Konfirmasi pertama',
+        ])->assertRedirect();
+
+        $this->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => 'Budi Santoso',
+            'attendance' => 'hadir',
+            'guest_count' => '3',
+            'message' => 'Konfirmasi diperbarui',
+        ])->assertRedirect();
+
+        $this->assertDatabaseCount('invitation_rsvps', 1);
+        $this->assertDatabaseHas('invitation_rsvps', [
+            'invitation_id' => $invitation->getKey(),
+            'guest_id' => $guest->getKey(),
+            'guest_count' => 3,
+            'message' => 'Konfirmasi diperbarui',
+        ]);
+    }
+
+    public function test_phone_only_submit_updates_an_unlinked_rsvp(): void
+    {
+        $invitation = $this->invitation();
+        $url = route('invitation.rsvp', ['slug' => $invitation->slug]);
+
+        $this->post($url, [
+            'name' => 'Budi',
+            'phone' => '0812-3456-7890',
+            'attendance' => 'hadir',
+        ])->assertRedirect();
+
+        $this->post($url, [
+            'name' => 'Budi Santoso',
+            'phone' => '081234567890',
+            'attendance' => 'tidak_hadir',
+            'message' => 'Berubah',
+        ])->assertRedirect();
+
+        $this->assertDatabaseCount('invitation_rsvps', 1);
+        $this->assertDatabaseHas('invitation_rsvps', [
+            'invitation_id' => $invitation->getKey(),
+            'guest_id' => null,
+            'name' => 'Budi Santoso',
+            'phone' => '081234567890',
+            'attendance' => 'tidak_hadir',
+            'message' => 'Berubah',
+        ]);
+    }
+
+    public function test_phone_only_submit_never_overwrites_a_guest_linked_rsvp(): void
+    {
+        $invitation = $this->invitation();
+        $guest = $this->guest($invitation);
+
+        InvitationRsvp::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'guest_id' => $guest->getKey(),
+            'name' => 'Budi Santoso',
+            'phone' => '081234567890',
+            'attendance' => RsvpAttendance::Hadir,
+            'guest_count' => 1,
+        ]);
+
+        $this->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => 'Orang Lain',
+            'phone' => '081234567890',
+            'attendance' => 'tidak_hadir',
+        ])->assertRedirect();
+
+        $this->assertDatabaseCount('invitation_rsvps', 2);
+        $this->assertDatabaseHas('invitation_rsvps', [
+            'guest_id' => $guest->getKey(),
+            'name' => 'Budi Santoso',
+            'attendance' => 'hadir',
+        ]);
+        $this->assertDatabaseHas('invitation_rsvps', [
+            'guest_id' => null,
+            'name' => 'Orang Lain',
+            'attendance' => 'tidak_hadir',
+        ]);
     }
 
     /** @param array<string, mixed> $attributes */

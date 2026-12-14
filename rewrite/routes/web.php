@@ -17,6 +17,10 @@ Route::get('/preview/{slug}', [PublicInvitationController::class, 'preview'])
     ->where('slug', InvitationSlug::ROUTE_PATTERN)
     ->name('invitation.preview');
 
+Route::post('/{slug}/rsvp', [PublicInvitationController::class, 'storeRsvp'])
+    ->where('slug', InvitationSlug::ROUTE_PATTERN)
+    ->name('invitation.rsvp');
+
 Route::get('/{slug}', [PublicInvitationController::class, 'show'])
     ->where('slug', InvitationSlug::ROUTE_PATTERN)
     ->name('invitation.show');
