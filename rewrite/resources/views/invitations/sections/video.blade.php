@@ -15,7 +15,7 @@
                     ></iframe>
                 </div>
             @else
-                <video class="gu-video-player" controls preload="none" @if ($video['autoplay']) autoplay muted playsinline @endif>
+                <video class="gu-video-player" controls preload="none" playsinline @if ($video['autoplay']) autoplay muted @endif>
                     <source src="{{ $video['file_url'] }}">
                     Browser Anda tidak mendukung pemutar video.
                 </video>

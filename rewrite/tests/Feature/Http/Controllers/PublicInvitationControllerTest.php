@@ -1184,6 +1184,43 @@ class PublicInvitationControllerTest extends TestCase
         $this->assertStringNotContainsString('autofocus', $html);
     }
 
+    public function test_public_page_defers_below_the_fold_media(): void
+    {
+        $invitation = $this->invitationWithSettings([
+            'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'video_type' => 'youtube',
+            'music_url' => 'https://cdn.example/song.mp3',
+        ]);
+        InvitationGallery::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'filename' => 'foto.jpg',
+            'caption' => 'Momen',
+            'sort_order' => 1,
+        ]);
+
+        $this->get(route('invitation.show', ['slug' => $invitation->slug]))
+            ->assertOk()
+            ->assertSee('class="gu-cover-ornament"', false)
+            ->assertSee('width="104"', false)
+            ->assertSee('height="104"', false)
+            ->assertSee('fetchpriority="high"', false)
+            ->assertSee('loading="lazy" decoding="async" fetchpriority="low"', false)
+            ->assertSee('<audio controls preload="none"', false)
+            ->assertSee('title="Video undangan"', false);
+
+        $fileVideo = $this->invitationWithSettings([
+            'video_url' => 'https://cdn.example/video.mp4',
+            'video_type' => 'file',
+        ]);
+
+        $response = $this->get(route('invitation.show', ['slug' => $fileVideo->slug]));
+
+        $response->assertOk()
+            ->assertSee('class="gu-video-player" controls preload="none" playsinline', false);
+
+        $this->assertStringNotContainsString('autoplay', (string) $response->getContent());
+    }
+
     /** @param array<string, mixed> $data */
     private function content(Invitation $invitation, string $section, array $data): void
     {

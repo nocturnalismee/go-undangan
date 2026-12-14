@@ -5,7 +5,7 @@
         <div class="gu-gallery">
             @foreach ($photos as $photo)
                 <figure class="gu-gallery-item">
-                    <img src="{{ $photo['src'] }}" alt="{{ $photo['alt'] }}" loading="lazy" decoding="async">
+                    <img src="{{ $photo['src'] }}" alt="{{ $photo['alt'] }}" loading="lazy" decoding="async" fetchpriority="low">
                     @if ($photo['alt'] !== 'Foto undangan')
                         <figcaption>{{ $photo['alt'] }}</figcaption>
                     @endif
