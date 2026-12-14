@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property int $id
@@ -31,5 +32,11 @@ class InvitationGuest extends Model
     public function invitation(): BelongsTo
     {
         return $this->belongsTo(Invitation::class);
+    }
+
+    /** @return HasOne<InvitationRsvp, $this> */
+    public function rsvp(): HasOne
+    {
+        return $this->hasOne(InvitationRsvp::class, 'guest_id');
     }
 }
