@@ -52,7 +52,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [x] **INV-15 P0** Tetapkan folder per tema (`theme.json`, preview, `assets/`, license metadata), validasi path-relative aman, build output versioned, dan helper URL aset. Contract: [theme manifest](THEME-MANIFEST-CONTRACT.md).
 - [x] **INV-05 P0** Shared `theme.json` renderer untuk tema baru; render seluruh tema terpilih dari katalog rewrite. Tema pertama yang orisinal: `rw-purnama-pesisir`.
 - [x] **INV-06 P0** Shared sections/helpers/theme asset URL.
-- [ ] **INV-07 P0** Guest tokens, personalization, tracking, privacy/fallback. Contract: [guest links](INVITATION-GUEST-LINKS.md).
+- [x] **INV-07 P0** Guest tokens, personalization, tracking, privacy/fallback. Contract: [guest links](INVITATION-GUEST-LINKS.md).
 - [ ] **INV-08 P0** RSVP/wishes validation, rate limit, duplicate policy, tenant scope.
 - [ ] **INV-09 P1** Gallery/video/music/gifts/maps dan optional-media fallback.
 - [ ] **INV-10 P1** Open Graph/SEO, sitemap dependencies, ICS.
