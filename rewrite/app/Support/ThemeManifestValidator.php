@@ -90,6 +90,7 @@ class ThemeManifestValidator
             $this->validateSections($folder, $manifest['sections'] ?? null, $errors);
             $this->validateOptions($folder, $manifest['options'] ?? null, $errors);
             $this->validateTokens($folder, $manifest['tokens'] ?? null, $errors);
+            $this->validateMotion($folder, $manifest['motion'] ?? null, $errors);
 
             if (isset($manifest['extends']) && (! is_string($manifest['extends'])
                 || ! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $manifest['extends']))) {
@@ -215,6 +216,19 @@ class ThemeManifestValidator
                 || preg_match('/<|>|[{};]|url\s*\(|expression\s*\(|javascript:/i', $value) === 1) {
                 $errors[] = "{$folder}: token '{$key}' has an invalid key or value.";
             }
+        }
+    }
+
+    /** @param list<string> $errors */
+    private function validateMotion(string $folder, mixed $motion, array &$errors): void
+    {
+        if ($motion === null) {
+            return;
+        }
+
+        if (! is_array($motion) || array_is_list($motion) || count($motion) !== 1
+            || ! array_key_exists('preset', $motion) || ThemeMotion::preset($motion) === null) {
+            $errors[] = "{$folder}: unknown motion format; expected {\"preset\":\"fade-rise\"} (or another allowlisted preset).";
         }
     }
 

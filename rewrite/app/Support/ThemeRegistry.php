@@ -7,12 +7,15 @@ use RuntimeException;
 
 class ThemeRegistry
 {
-    public function __construct(private readonly ThemeManifestValidator $validator) {}
+    public function __construct(
+        private readonly ThemeManifestValidator $validator,
+        private readonly ?string $themeRoot = null,
+    ) {}
 
     /** @return array<string, array<string, mixed>> */
     public function all(): array
     {
-        $root = resource_path('themes');
+        $root = $this->themeRoot ?? resource_path('themes');
         $manifestFiles = glob($root.'/*/{theme,license}.json', GLOB_BRACE) ?: [];
         sort($manifestFiles);
 
@@ -69,6 +72,13 @@ class ThemeRegistry
             $parentValues = is_array($parent[$keyName] ?? null) ? $parent[$keyName] : [];
             $childValues = is_array($manifest[$keyName] ?? null) ? $manifest[$keyName] : [];
             $manifest[$keyName] = array_replace($parentValues, $childValues);
+        }
+
+        if (! array_key_exists('motion', $manifest) && array_key_exists('motion', $parent)) {
+            $manifest['motion'] = $parent['motion'];
+        } elseif (is_array($manifest['motion'] ?? null)) {
+            $parentMotion = is_array($parent['motion'] ?? null) ? $parent['motion'] : [];
+            $manifest['motion'] = array_replace($parentMotion, $manifest['motion']);
         }
 
         $parentSections = is_array($parent['sections'] ?? null) ? $parent['sections'] : [];

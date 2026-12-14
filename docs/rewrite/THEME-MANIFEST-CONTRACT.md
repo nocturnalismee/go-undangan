@@ -21,11 +21,14 @@ Each directory under `rewrite/resources/themes/` contains `theme.json` and `lice
   "tokens": {
     "color.accent": "#66816f",
     "space.section": "4rem"
-  }
+  },
+  "motion": {"preset": "fade-rise"}
 }
 ```
 
-`extends` is an optional key of another catalog theme. A child inherits parent sections, assets, options, and tokens; child values override the same parent key. Unknown parents and cycles invalidate the catalog. Current shared renderer sections are `cover`, `couple`, `family`, `events`, `gallery`, `video`, `music`, `gift`, `wishlist`, `rsvp`, `closing`, and `footer`; the allowlist grows when each shared section is implemented. Options currently support `select`, `color`, and `boolean`, with defaults matching their type. Tokens are named scalar strings; CSS execution helpers and external `url()` references are rejected.
+`extends` is an optional key of another catalog theme. A child inherits parent sections, assets, options, tokens, and motion; child values override the same parent key. Unknown parents and cycles invalidate the catalog. Current shared renderer sections are `cover`, `couple`, `family`, `events`, `gallery`, `video`, `music`, `gift`, `wishlist`, `rsvp`, `closing`, and `footer`; the allowlist grows when each shared section is implemented. Options currently support `select`, `color`, and `boolean`, with defaults matching their type. Tokens are named scalar strings; CSS execution helpers and external `url()` references are rejected.
+
+`motion` is optional. When present it must be an object with exactly one key, `preset`, whose value is a name from the application allowlist. The only name currently accepted is `fade-rise`. Manifest authors cannot provide code, timing values, selectors, or arbitrary easing. A child theme inherits its parent's `motion` unless it declares its own; `"motion": null` disables an inherited preset.
 
 All referenced files must resolve to regular files inside the theme directory. Absolute paths, backslashes, empty segments, `..`, and symlinks escaping the theme directory are rejected. `license.json` is required and must be a non-empty JSON object; asset-level provenance still follows the [icon and asset pipeline](ICON-ASSET-PIPELINE.md).
 
