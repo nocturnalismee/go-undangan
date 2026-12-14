@@ -7,7 +7,7 @@
 @if ($rsvpEnabled || $wishesEnabled)
     <x-invitation.section id="rsvp" eyebrow="Konfirmasi kehadiran" title="RSVP & Ucapan" title-id="rsvp-heading">
         <div class="gu-rsvp">
-            @if ($rsvpEnabled && ! $isPreview)
+            @if ($rsvpEnabled && ! $isPreview && $rsvpOpen)
                 <form class="gu-rsvp-form" method="POST" action="{{ $rsvpActionUrl }}">
                     @csrf
 
@@ -65,14 +65,18 @@
                         <textarea id="rsvp-message" name="message" rows="4" maxlength="500">{{ old('message') }}</textarea>
                     </div>
 
-                    <input type="hidden" name="show_in_wall" value="0">
-                    <label class="gu-rsvp-check">
-                        <input name="show_in_wall" type="checkbox" value="1" @checked((string) old('show_in_wall', '1') !== '0')>
-                        Tampilkan ucapan saya di dinding ucapan
-                    </label>
+                    @if ($wishesEnabled)
+                        <input type="hidden" name="show_in_wall" value="0">
+                        <label class="gu-rsvp-check">
+                            <input name="show_in_wall" type="checkbox" value="1" @checked((string) old('show_in_wall', '1') !== '0')>
+                            Tampilkan ucapan saya di dinding ucapan
+                        </label>
+                    @endif
 
                     <button class="gu-rsvp-submit" type="submit">Kirim konfirmasi</button>
                 </form>
+            @elseif ($rsvpEnabled && ! $isPreview)
+                <p class="gu-rsvp-note">Pendaftaran RSVP telah ditutup.</p>
             @elseif ($rsvpEnabled && $isPreview)
                 <p class="gu-rsvp-preview-note">Form RSVP tidak tersedia dalam mode pratinjau.</p>
             @endif
@@ -85,7 +89,7 @@
                         <article class="gu-wish">
                             <p class="gu-wish-name">{{ $wish->name }}</p>
                             <p class="gu-wish-message">{{ $wish->message }}</p>
-                            <time datetime="{{ $wish->created_at->toDateString() }}">{{ $wish->created_at->translatedFormat('j F Y') }}</time>
+                            <time datetime="{{ $wish->created_at->toDateString() }}">{{ $wish->created_at->locale('id')->translatedFormat('j F Y') }}</time>
                         </article>
                     @empty
                         <p class="gu-wishes-empty">Belum ada ucapan. Jadilah yang pertama.</p>

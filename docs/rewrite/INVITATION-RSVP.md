@@ -91,6 +91,10 @@ RSVP is part of the personalized invitation flow: existing private/no-store,
 `noindex`, and `no-referrer` responses stay in force. Logs must not contain
 guest names, phone numbers, tokens, or message bodies.
 
+Behind a load balancer or CDN, set `TRUSTED_PROXIES` to its comma-separated
+IPs/CIDRs. Without it Laravel reads the proxy address as the client IP, so the
+rate limit collapses to one key per invitation and the stored IP is the proxy.
+
 ## Acceptance checks
 
 - Blank/invalid fields return 422-equivalent field errors and store nothing.

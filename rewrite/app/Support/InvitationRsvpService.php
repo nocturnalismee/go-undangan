@@ -49,9 +49,9 @@ class InvitationRsvpService
         }
 
         $name = strip_tags((string) $value);
-        $name = preg_replace('/[\p{C}\s]+/u', ' ', $name) ?? '';
+        $name = preg_replace('/[\p{C}\p{Z}\s]+/u', ' ', $name) ?? '';
 
-        return trim(mb_substr(trim($name), 0, 100));
+        return trim($name);
     }
 
     public function cleanMessage(mixed $value): ?string
@@ -62,9 +62,12 @@ class InvitationRsvpService
 
         $message = strip_tags((string) $value);
         $message = preg_replace('/[^\P{C}\n\t]+/u', ' ', $message) ?? '';
-        $message = trim($message);
 
-        return $message === '' ? null : mb_substr($message, 0, 500);
+        if (preg_replace('/[\p{Z}\s]+/u', '', $message) === '') {
+            return null;
+        }
+
+        return trim($message);
     }
 
     /** @param array<string, mixed> $data */
@@ -75,12 +78,16 @@ class InvitationRsvpService
             ? 0
             : max(1, min($maxPax, (int) ($data['guest_count'] ?? 1)));
 
+        $name = mb_substr($this->cleanName($data['name'] ?? ''), 0, 100);
+        $message = $this->cleanMessage($data['message'] ?? null);
+        $message = $message === null ? null : mb_substr($message, 0, 500);
+
         $attributes = [
-            'name' => $this->cleanName($data['name'] ?? ''),
+            'name' => $name,
             'phone' => $data['phone'] ?? null,
             'attendance' => $attendance,
             'guest_count' => $guestCount,
-            'message' => $this->cleanMessage($data['message'] ?? null),
+            'message' => $message,
             'show_in_wall' => (bool) ($data['show_in_wall'] ?? true),
             'ip_address' => $ip,
         ];
@@ -94,21 +101,17 @@ class InvitationRsvpService
                     ->where('guest_id', $guest->getKey())
                     ->lockForUpdate()
                     ->first();
-            }
+            } else {
+                $phone = $attributes['phone'];
 
-            $phone = $attributes['phone'];
-
-            if ($rsvp === null && is_string($phone) && $phone !== '') {
-                $rsvp = InvitationRsvp::query()
-                    ->where('invitation_id', $invitation->getKey())
-                    ->whereNull('guest_id')
-                    ->where('phone', $phone)
-                    ->orderByDesc('id')
-                    ->lockForUpdate()
-                    ->first();
-
-                if ($rsvp !== null && $guest !== null) {
-                    $rsvp->guest_id = $guest->getKey();
+                if (is_string($phone) && $phone !== '') {
+                    $rsvp = InvitationRsvp::query()
+                        ->where('invitation_id', $invitation->getKey())
+                        ->whereNull('guest_id')
+                        ->where('phone', $phone)
+                        ->orderByDesc('id')
+                        ->lockForUpdate()
+                        ->first();
                 }
             }
 

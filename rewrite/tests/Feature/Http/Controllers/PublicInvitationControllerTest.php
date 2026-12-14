@@ -707,6 +707,206 @@ class PublicInvitationControllerTest extends TestCase
         $this->assertDatabaseCount('invitation_rsvps', 0);
     }
 
+    public function test_rsvp_form_is_replaced_by_a_closed_notice_after_the_deadline(): void
+    {
+        $past = $this->invitationWithSettings(['rsvp_deadline' => now()->subDay()->toDateString()]);
+
+        $this->get(route('invitation.show', ['slug' => $past->slug]))
+            ->assertOk()
+            ->assertSee('Pendaftaran RSVP telah ditutup.')
+            ->assertDontSee('name="attendance"', false)
+            ->assertDontSee('Kirim konfirmasi');
+
+        $today = $this->invitationWithSettings(['rsvp_deadline' => now()->toDateString()]);
+
+        $this->get(route('invitation.show', ['slug' => $today->slug]))
+            ->assertOk()
+            ->assertSee('name="attendance"', false)
+            ->assertDontSee('Pendaftaran RSVP telah ditutup.');
+    }
+
+    public function test_personal_link_never_adopts_an_unlinked_rsvp_with_the_same_phone(): void
+    {
+        $invitation = $this->invitation();
+        $guest = $this->guest($invitation, ['name' => 'Tamu B']);
+
+        InvitationRsvp::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'guest_id' => null,
+            'name' => 'Tamu A',
+            'phone' => '081234567890',
+            'attendance' => 'hadir',
+            'guest_count' => 1,
+            'message' => 'Doa A',
+            'show_in_wall' => true,
+        ]);
+
+        [$url] = $this->issueLink($guest);
+
+        $this->get($url)->assertOk();
+
+        $this->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => 'Tamu B',
+            'phone' => '081234567890',
+            'attendance' => 'hadir',
+            'message' => 'Doa B',
+        ])->assertRedirect();
+
+        $this->assertDatabaseCount('invitation_rsvps', 2);
+        $this->assertDatabaseHas('invitation_rsvps', [
+            'guest_id' => null,
+            'name' => 'Tamu A',
+            'message' => 'Doa A',
+        ]);
+        $this->assertDatabaseHas('invitation_rsvps', [
+            'guest_id' => $guest->getKey(),
+            'name' => 'Tamu B',
+            'message' => 'Doa B',
+        ]);
+    }
+
+    public function test_unicode_whitespace_only_message_is_stored_as_empty(): void
+    {
+        $invitation = $this->invitation();
+
+        $this->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => 'Budi',
+            'attendance' => 'hadir',
+            'message' => "\u{00A0}\u{3000}",
+        ])->assertRedirect();
+
+        $rsvp = InvitationRsvp::query()->sole();
+
+        $this->assertNull($rsvp->message);
+
+        $this->get(route('invitation.show', ['slug' => $invitation->slug]))
+            ->assertOk()
+            ->assertDontSee('gu-wish-message', false);
+    }
+
+    public function test_honeypot_on_a_closed_invitation_is_still_forbidden(): void
+    {
+        $invitation = $this->invitationWithSettings(['rsvp_enabled' => false]);
+
+        $this->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => 'Budi',
+            'attendance' => 'hadir',
+            'website' => 'https://spam.example',
+        ])->assertForbidden();
+
+        $this->assertDatabaseCount('invitation_rsvps', 0);
+    }
+
+    public function test_wall_opt_in_checkbox_is_hidden_when_the_wall_is_disabled(): void
+    {
+        $invitation = $this->invitationWithSettings(['wishes_wall_enabled' => false]);
+
+        $this->get(route('invitation.show', ['slug' => $invitation->slug]))
+            ->assertOk()
+            ->assertSee('name="attendance"', false)
+            ->assertDontSee('Tampilkan ucapan saya di dinding ucapan')
+            ->assertDontSee('gu-wishes', false);
+    }
+
+    public function test_wish_dates_use_indonesian_month_names(): void
+    {
+        $this->travelTo('2026-12-14 10:00:00');
+
+        $invitation = $this->invitation();
+
+        InvitationRsvp::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'name' => 'Siti',
+            'attendance' => 'hadir',
+            'guest_count' => 1,
+            'message' => 'Selamat menempuh hidup baru',
+            'show_in_wall' => true,
+        ]);
+
+        $this->get(route('invitation.show', ['slug' => $invitation->slug]))
+            ->assertOk()
+            ->assertSee('14 Desember 2026')
+            ->assertDontSee('14 December 2026');
+    }
+
+    public function test_names_longer_than_100_after_stripping_are_rejected(): void
+    {
+        $invitation = $this->invitation();
+        $url = route('invitation.show', ['slug' => $invitation->slug]);
+
+        $this->from($url)->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => str_repeat('Nama ', 40),
+            'attendance' => 'hadir',
+        ])->assertRedirect($url)
+            ->assertSessionHasErrors('name');
+
+        $this->assertDatabaseCount('invitation_rsvps', 0);
+    }
+
+    public function test_message_length_is_measured_after_stripping_tags(): void
+    {
+        $invitation = $this->invitation();
+
+        $this->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => 'Budi',
+            'attendance' => 'hadir',
+            'message' => '<b>'.str_repeat('a', 500).'</b>',
+        ])->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('invitation_rsvps', [
+            'invitation_id' => $invitation->getKey(),
+            'message' => str_repeat('a', 500),
+        ]);
+    }
+
+    public function test_rsvp_submit_strips_tags_before_storing(): void
+    {
+        $invitation = $this->invitation();
+
+        $this->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => '<b>Budi</b>',
+            'attendance' => 'hadir',
+            'message' => '<b>Doa</b>',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('invitation_rsvps', [
+            'invitation_id' => $invitation->getKey(),
+            'name' => 'Budi',
+            'message' => 'Doa',
+        ]);
+
+        $this->get(route('invitation.show', ['slug' => $invitation->slug]))
+            ->assertOk()
+            ->assertDontSee('<b>Doa</b>', false);
+    }
+
+    public function test_preview_shows_existing_wishes(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $invitation = $this->invitation([
+            'tenant_id' => $tenant->getKey(),
+            'status' => InvitationStatus::Draft,
+            'published_at' => null,
+        ]);
+        $owner = User::factory()->create(['tenant_id' => $tenant->getKey()]);
+
+        InvitationRsvp::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'name' => 'Siti',
+            'attendance' => 'hadir',
+            'guest_count' => 1,
+            'message' => 'Doa pratinjau',
+            'show_in_wall' => true,
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('invitation.preview', ['slug' => $invitation->slug]))
+            ->assertOk()
+            ->assertSee('Doa pratinjau')
+            ->assertDontSee('Belum ada ucapan. Jadilah yang pertama.');
+    }
+
     /** @param array<string, mixed> $settings */
     private function invitationWithSettings(array $settings, array $attributes = []): Invitation
     {

@@ -51,4 +51,35 @@ class InvitationRsvpTest extends TestCase
         $this->assertSame(1, $invitation->rsvps()->count());
         $this->assertSame($rsvp->getKey(), $guest->rsvp?->getKey());
     }
+
+    public function test_deleting_a_guest_keeps_the_rsvp_but_clears_the_link(): void
+    {
+        $invitation = Invitation::query()->create([
+            'tenant_id' => Tenant::factory()->create()->getKey(),
+            'slug' => 'undangan-'.Str::lower(Str::random(10)),
+            'status' => InvitationStatus::Published,
+            'published_at' => now()->subMinute(),
+        ]);
+        $guest = InvitationGuest::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'name' => 'Budi Santoso',
+        ]);
+        $rsvp = InvitationRsvp::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'guest_id' => $guest->getKey(),
+            'name' => 'Budi Santoso',
+            'attendance' => RsvpAttendance::Hadir,
+            'guest_count' => 1,
+        ]);
+
+        $guest->delete();
+        $rsvp->refresh();
+
+        $this->assertNull($rsvp->guest_id);
+        $this->assertDatabaseHas('invitation_rsvps', [
+            'id' => $rsvp->getKey(),
+            'invitation_id' => $invitation->getKey(),
+            'guest_id' => null,
+        ]);
+    }
 }

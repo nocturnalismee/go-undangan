@@ -114,10 +114,6 @@ class PublicInvitationController extends Controller
 
         $settings = $this->viewModel->settings($invitation);
 
-        if ($request->filled('website')) {
-            return $this->rsvpSuccess($invitation, true);
-        }
-
         if (! $settings['rsvp_enabled']) {
             abort(403);
         }
@@ -126,9 +122,14 @@ class PublicInvitationController extends Controller
             abort(403);
         }
 
+        if ($request->filled('website')) {
+            return $this->rsvpSuccess($invitation, true);
+        }
+
         $request->merge([
             'name' => $this->rsvpService->cleanName($request->input('name')),
             'phone' => $this->rsvpService->normalizePhone($request->input('phone')),
+            'message' => $this->rsvpService->cleanMessage($request->input('message')),
         ]);
 
         $validated = $request->validate([
@@ -164,7 +165,7 @@ class PublicInvitationController extends Controller
         $invitation = Invitation::query()->with('contents')->where('slug', $slug)->firstOrFail();
         Gate::authorize('view', $invitation->tenant);
 
-        return $this->render($invitation, true);
+        return $this->render($invitation, true, wishes: $this->rsvpService->wishes($invitation)->all());
     }
 
     /** @param array<int, InvitationRsvp> $wishes */
@@ -179,6 +180,9 @@ class PublicInvitationController extends Controller
         }
 
         $style = $this->themeStyle($theme['tokens'] ?? []);
+        $rsvpDeadline = (string) ($page['settings']['rsvp_deadline'] ?? '');
+        $rsvpOpen = (bool) ($page['settings']['rsvp_enabled'] ?? true)
+            && ($rsvpDeadline === '' || $rsvpDeadline >= now()->toDateString());
 
         $response = response()->view('invitations.theme', [
             'invitation' => $page,
@@ -189,6 +193,7 @@ class PublicInvitationController extends Controller
             'isPreview' => $isPreview,
             'isPersonalized' => $isPersonalized,
             'wishes' => $wishes,
+            'rsvpOpen' => $rsvpOpen,
             'rsvpActionUrl' => route('invitation.rsvp', ['slug' => $invitation->slug]),
         ])->header('X-Robots-Tag', $isPreview || $isPersonalized ? 'noindex, nofollow' : 'index, follow')
             ->header('Referrer-Policy', 'no-referrer');
