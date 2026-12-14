@@ -8,10 +8,14 @@ use App\Policies\StoredAssetPolicy;
 use App\Policies\TenantPolicy;
 use App\Support\TenantContext;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
@@ -32,7 +36,14 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Tenant::class, TenantPolicy::class);
         Gate::policy(StoredAsset::class, StoredAssetPolicy::class);
 
+        $this->configureRateLimiting();
         $this->configureDefaults();
+    }
+
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('invitation-rsvp', fn (Request $request): Limit => Limit::perHour(5)
+            ->by(Str::lower((string) $request->route('slug')).'|'.(string) $request->ip()));
     }
 
     /**

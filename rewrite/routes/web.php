@@ -18,6 +18,7 @@ Route::get('/preview/{slug}', [PublicInvitationController::class, 'preview'])
     ->name('invitation.preview');
 
 Route::post('/{slug}/rsvp', [PublicInvitationController::class, 'storeRsvp'])
+    ->middleware('throttle:invitation-rsvp')
     ->where('slug', InvitationSlug::ROUTE_PATTERN)
     ->name('invitation.rsvp');
 

@@ -5,6 +5,7 @@ namespace Tests\Feature\Http\Controllers;
 use App\Enums\InvitationStatus;
 use App\Enums\RsvpAttendance;
 use App\Models\Invitation;
+use App\Models\InvitationContent;
 use App\Models\InvitationGuest;
 use App\Models\InvitationRsvp;
 use App\Models\InvitationSlugRedirect;
@@ -420,6 +421,122 @@ class PublicInvitationControllerTest extends TestCase
             'name' => 'Orang Lain',
             'attendance' => 'tidak_hadir',
         ]);
+    }
+
+    public function test_rsvp_submit_is_rate_limited_per_invitation_and_ip(): void
+    {
+        $invitation = $this->invitation();
+        $url = route('invitation.rsvp', ['slug' => $invitation->slug]);
+
+        foreach (range(1, 5) as $number) {
+            $this->post($url, [
+                'name' => 'Tamu '.$number,
+                'phone' => '08120000000'.$number,
+                'attendance' => 'hadir',
+            ])->assertRedirect();
+        }
+
+        $this->post($url, [
+            'name' => 'Tamu keenam',
+            'phone' => '081200000006',
+            'attendance' => 'hadir',
+        ])->assertStatus(429);
+
+        $this->assertDatabaseCount('invitation_rsvps', 5);
+        $this->assertDatabaseMissing('invitation_rsvps', ['name' => 'Tamu keenam']);
+
+        $other = $this->invitation();
+
+        $this->post(route('invitation.rsvp', ['slug' => $other->slug]), [
+            'name' => 'Tamu undangan lain',
+            'phone' => '081200000007',
+            'attendance' => 'hadir',
+        ])->assertRedirect();
+    }
+
+    public function test_rsvp_submit_is_closed_when_disabled_or_past_the_deadline(): void
+    {
+        $disabled = $this->invitationWithSettings(['rsvp_enabled' => false]);
+        $this->post(route('invitation.rsvp', ['slug' => $disabled->slug]), [
+            'name' => 'Budi',
+            'attendance' => 'hadir',
+        ])->assertForbidden();
+
+        $past = $this->invitationWithSettings(['rsvp_deadline' => now()->subDay()->toDateString()]);
+        $this->post(route('invitation.rsvp', ['slug' => $past->slug]), [
+            'name' => 'Budi',
+            'attendance' => 'hadir',
+        ])->assertForbidden();
+
+        $this->assertDatabaseCount('invitation_rsvps', 0);
+    }
+
+    public function test_rsvp_submit_remains_open_on_the_deadline_day(): void
+    {
+        $invitation = $this->invitationWithSettings(['rsvp_deadline' => now()->toDateString()]);
+
+        $this->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => 'Budi',
+            'attendance' => 'hadir',
+        ])->assertRedirect();
+
+        $this->assertDatabaseCount('invitation_rsvps', 1);
+    }
+
+    public function test_rsvp_submit_respects_the_invitation_publication_state(): void
+    {
+        $draft = $this->invitation(['status' => InvitationStatus::Draft, 'published_at' => null]);
+        $this->post(route('invitation.rsvp', ['slug' => $draft->slug]), [
+            'name' => 'Budi',
+            'attendance' => 'hadir',
+        ])->assertForbidden();
+
+        $future = $this->invitation(['starts_at' => now()->addDay()]);
+        $this->post(route('invitation.rsvp', ['slug' => $future->slug]), [
+            'name' => 'Budi',
+            'attendance' => 'hadir',
+        ])->assertForbidden();
+
+        $expired = $this->invitation(['expires_at' => now()->subMinute()]);
+        $this->post(route('invitation.rsvp', ['slug' => $expired->slug]), [
+            'name' => 'Budi',
+            'attendance' => 'hadir',
+        ])->assertStatus(410);
+
+        $this->post('/undangan-tidak-ada/rsvp', [
+            'name' => 'Budi',
+            'attendance' => 'hadir',
+        ])->assertNotFound();
+
+        $this->assertDatabaseCount('invitation_rsvps', 0);
+    }
+
+    public function test_honeypot_submission_returns_success_without_storing(): void
+    {
+        $invitation = $this->invitation();
+
+        $this->post(route('invitation.rsvp', ['slug' => $invitation->slug]), [
+            'name' => 'Budi',
+            'attendance' => 'hadir',
+            'website' => 'https://spam.example',
+        ])->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseCount('invitation_rsvps', 0);
+    }
+
+    /** @param array<string, mixed> $settings */
+    private function invitationWithSettings(array $settings, array $attributes = []): Invitation
+    {
+        $invitation = $this->invitation($attributes);
+
+        InvitationContent::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'section' => 'settings',
+            'data' => $settings,
+        ]);
+
+        return $invitation;
     }
 
     /** @param array<string, mixed> $attributes */
