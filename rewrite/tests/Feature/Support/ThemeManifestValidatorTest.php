@@ -36,6 +36,9 @@ class ThemeManifestValidatorTest extends TestCase
         $manifest['motion'] = ['preset' => 'fade-rise'];
         $this->assertSame([], $this->errors($manifest));
 
+        $manifest['motion'] = ['preset' => 'purnama-cover'];
+        $this->assertSame([], $this->errors($manifest));
+
         $manifest['motion'] = null;
         $this->assertSame([], $this->errors($manifest));
     }
@@ -44,16 +47,16 @@ class ThemeManifestValidatorTest extends TestCase
     {
         $manifest = $this->manifest();
         $manifest['motion'] = ['preset' => 'unknown'];
-        $this->assertContains('rw-uji: unknown motion format; expected {"preset":"fade-rise"} (or another allowlisted preset).', $this->errors($manifest));
+        $this->assertContains('rw-uji: unknown motion format; expected {"preset":"<allowlisted name>"}.', $this->errors($manifest));
 
         $manifest['motion'] = ['preset' => 'fade-rise', 'extra' => true];
-        $this->assertContains('rw-uji: unknown motion format; expected {"preset":"fade-rise"} (or another allowlisted preset).', $this->errors($manifest));
+        $this->assertContains('rw-uji: unknown motion format; expected {"preset":"<allowlisted name>"}.', $this->errors($manifest));
 
         $manifest['motion'] = [];
-        $this->assertContains('rw-uji: unknown motion format; expected {"preset":"fade-rise"} (or another allowlisted preset).', $this->errors($manifest));
+        $this->assertContains('rw-uji: unknown motion format; expected {"preset":"<allowlisted name>"}.', $this->errors($manifest));
 
         $manifest['motion'] = 'fade-rise';
-        $this->assertContains('rw-uji: unknown motion format; expected {"preset":"fade-rise"} (or another allowlisted preset).', $this->errors($manifest));
+        $this->assertContains('rw-uji: unknown motion format; expected {"preset":"<allowlisted name>"}.', $this->errors($manifest));
     }
 
     /** @param array<string, mixed> $manifest */

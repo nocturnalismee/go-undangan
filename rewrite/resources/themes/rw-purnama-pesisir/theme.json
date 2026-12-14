@@ -1,7 +1,7 @@
 {
     "key": "rw-purnama-pesisir",
     "display_name": "Purnama Pesisir",
-    "version": 3,
+    "version": 4,
     "extends": null,
     "preview": "preview.svg",
     "assets": { "moon": "assets/moon.svg" },
@@ -27,6 +27,7 @@
             "values": ["stacked", "paired"]
         }
     },
+    "motion": { "preset": "purnama-cover" },
     "tokens": {
         "color.background": "#f3efe6",
         "color.surface": "#fffdf8",

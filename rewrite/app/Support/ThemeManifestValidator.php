@@ -228,7 +228,7 @@ class ThemeManifestValidator
 
         if (! is_array($motion) || array_is_list($motion) || count($motion) !== 1
             || ! array_key_exists('preset', $motion) || ThemeMotion::preset($motion) === null) {
-            $errors[] = "{$folder}: unknown motion format; expected {\"preset\":\"fade-rise\"} (or another allowlisted preset).";
+            $errors[] = "{$folder}: unknown motion format; expected {\"preset\":\"<allowlisted name>\"}.";
         }
     }
 

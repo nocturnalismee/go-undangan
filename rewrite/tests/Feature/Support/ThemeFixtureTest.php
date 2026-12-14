@@ -121,13 +121,16 @@ class ThemeFixtureTest extends TestCase
         $this->assertStringContainsString('data-motion-preset="fade-rise"', $html);
     }
 
-    public function test_catalog_fixture_stays_static_without_a_declared_preset(): void
+    public function test_catalog_fixture_emits_its_declared_preset(): void
     {
         $html = app(ThemeFixtureRenderer::class)->renderKey('rw-purnama-pesisir');
-        $this->assertStringNotContainsString('data-motion-preset', $html);
+        $this->assertStringContainsString('data-motion-preset="purnama-cover"', $html);
 
         $theme = app(ThemeRegistry::class)->find('rw-purnama-pesisir');
         $this->assertIsArray($theme);
+        unset($theme['motion']);
+        $this->assertStringNotContainsString('data-motion-preset', app(ThemeFixtureRenderer::class)->render($theme));
+
         $theme['motion'] = ['preset' => 'unknown'];
         $this->assertStringNotContainsString('data-motion-preset', app(ThemeFixtureRenderer::class)->render($theme));
     }

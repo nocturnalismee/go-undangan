@@ -10,6 +10,7 @@ class ThemeMotionTest extends TestCase
     public function test_it_returns_an_allowlisted_preset(): void
     {
         $this->assertSame('fade-rise', ThemeMotion::preset(['preset' => 'fade-rise']));
+        $this->assertSame('purnama-cover', ThemeMotion::preset(['preset' => 'purnama-cover']));
     }
 
     public function test_it_returns_null_for_absent_or_unknown_presets(): void

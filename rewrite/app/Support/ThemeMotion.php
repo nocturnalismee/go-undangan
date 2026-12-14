@@ -5,7 +5,7 @@ namespace App\Support;
 final class ThemeMotion
 {
     /** @var list<string> */
-    public const PRESETS = ['fade-rise'];
+    public const PRESETS = ['fade-rise', 'purnama-cover'];
 
     public static function preset(mixed $motion): ?string
     {
