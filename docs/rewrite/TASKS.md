@@ -59,7 +59,7 @@ Checklist awal; [ ] belum dikerjakan. P0 memblokir fase berikutnya. Task selesai
 - [x] **INV-11 P0** Visual fixtures untuk semua tema aktif dan legacy yang diperlukan.
 - [x] **INV-12 P1** Responsive/mobile, reduced motion, keyboard, media optimization.
 - [x] **INV-13 P1** Hubungkan allowlisted theme motion presets dari theme.json ke adapter; jangan eksekusi JavaScript tema arbitrer.
-- [ ] **INV-14 P1** Terapkan timeline/ornament motion pada tema baru yang membutuhkannya; konten dan kontrol tetap berfungsi tanpa animasi.
+- [x] **INV-14 P1** Terapkan timeline/ornament motion pada tema baru yang membutuhkannya; konten dan kontrol tetap berfungsi tanpa animasi.
 
 **Done:** seluruh tema katalog baru menggunakan `theme.json`; URL/guest links/RSVP memenuhi compatibility contract yang dipilih.
 
