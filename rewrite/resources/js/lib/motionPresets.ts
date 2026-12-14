@@ -24,5 +24,7 @@ const presets: Record<string, MotionPreset> = {
 };
 
 export function findMotionPreset(name: string): MotionPreset | undefined {
-    return presets[name];
+    return Object.prototype.hasOwnProperty.call(presets, name)
+        ? presets[name]
+        : undefined;
 }
