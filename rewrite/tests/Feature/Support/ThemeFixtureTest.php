@@ -4,6 +4,8 @@ namespace Tests\Feature\Support;
 
 use App\Models\InvitationRsvp;
 use App\Support\ThemeFixture;
+use App\Support\ThemeFixtureRenderer;
+use App\Support\ThemeRegistry;
 use Tests\TestCase;
 
 class ThemeFixtureTest extends TestCase
@@ -41,5 +43,54 @@ class ThemeFixtureTest extends TestCase
         $this->assertContainsOnlyInstancesOf(InvitationRsvp::class, $wishes);
         $this->assertSame('2026-11-02', $wishes[0]->created_at?->toDateString());
         $this->assertNotSame('', (string) $wishes[0]->message);
+    }
+
+    public function test_every_catalog_theme_renders_every_manifest_section(): void
+    {
+        $markers = [
+            'cover' => 'id="invitation-title"',
+            'couple' => 'Kedua mempelai',
+            'family' => 'Keluarga mempelai pria',
+            'events' => 'Rangkaian acara',
+            'gallery' => 'id="galeri"',
+            'video' => 'id="video"',
+            'music' => 'id="musik"',
+            'gift' => 'id="hadiah"',
+            'wishlist' => 'id="wishlist"',
+            'rsvp' => 'id="rsvp"',
+            'closing' => 'gu-invitation-closing',
+            'footer' => 'gu-invitation-footer',
+        ];
+
+        $renderer = app(ThemeFixtureRenderer::class);
+
+        foreach (app(ThemeRegistry::class)->all() as $key => $theme) {
+            $html = $renderer->render($theme);
+
+            $this->assertStringContainsString('data-theme="'.$key.'"', $html);
+
+            foreach ($theme['sections'] as $section) {
+                $this->assertArrayHasKey($section, $markers, "Section [{$section}] needs a fixture marker.");
+                $this->assertStringContainsString($markers[$section], $html, "Section [{$section}] did not render for [{$key}].");
+            }
+        }
+    }
+
+    public function test_fixture_page_is_public_and_not_personalized(): void
+    {
+        $key = array_key_first(app(ThemeRegistry::class)->all());
+        $html = app(ThemeFixtureRenderer::class)->renderKey((string) $key);
+
+        $this->assertStringContainsString('name="robots" content="index,follow"', $html);
+        $this->assertStringContainsString('rel="canonical"', $html);
+        $this->assertStringContainsString('Keluarga Fixture', $html);
+        $this->assertStringNotContainsString('Kepada Yth.', $html);
+    }
+
+    public function test_unknown_theme_key_fails_loudly(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        app(ThemeFixtureRenderer::class)->renderKey('rw-missing-theme');
     }
 }
