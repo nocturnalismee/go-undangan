@@ -280,10 +280,189 @@ a:hover {
     text-transform: uppercase;
 }
 
+.gu-rsvp {
+    display: grid;
+    width: min(100%, 44rem);
+    margin: 0 auto;
+    gap: 2rem;
+}
+
+.gu-rsvp-form {
+    display: grid;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    gap: 1rem;
+    background: var(--gu-surface);
+    border: 1px solid var(--gu-line);
+    border-radius: 1.25rem;
+    box-shadow: 0 18px 45px rgb(38 63 64 / 8%);
+}
+
+.gu-rsvp-field {
+    display: grid;
+    gap: 0.45rem;
+}
+
+.gu-rsvp-field label,
+.gu-rsvp-field legend,
+.gu-rsvp-check {
+    color: var(--gu-ink);
+    font-weight: 600;
+}
+
+.gu-rsvp-field label span {
+    color: var(--gu-muted);
+    font-weight: 400;
+}
+
+.gu-rsvp-field input:not([type='radio']):not([type='checkbox']),
+.gu-rsvp-field textarea {
+    width: 100%;
+    padding: 0.75rem 0.85rem;
+    color: var(--gu-ink);
+    background: var(--gu-canvas);
+    border: 1px solid var(--gu-line);
+    border-radius: 0.65rem;
+    font: inherit;
+}
+
+.gu-rsvp-field input:focus-visible,
+.gu-rsvp-field textarea:focus-visible,
+.gu-rsvp-submit:focus-visible {
+    outline: 2px solid var(--gu-accent);
+    outline-offset: 2px;
+}
+
+.gu-rsvp-field textarea {
+    min-height: 7rem;
+    resize: vertical;
+}
+
+.gu-rsvp-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.gu-rsvp-choices label,
+.gu-rsvp-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+}
+
+.gu-rsvp-check {
+    cursor: pointer;
+}
+
+.gu-rsvp-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.gu-rsvp-submit {
+    justify-self: start;
+    padding: 0.8rem 1.4rem;
+    color: var(--gu-surface);
+    background: var(--gu-accent);
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.gu-rsvp-submit:hover {
+    filter: brightness(0.92);
+}
+
+.gu-rsvp-alert {
+    padding: 0.9rem 1rem;
+    color: #7f1d1d;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 0.65rem;
+}
+
+.gu-rsvp-alert p {
+    margin: 0 0 0.35rem;
+    font-weight: 700;
+}
+
+.gu-rsvp-alert ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.gu-rsvp-status {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    color: var(--gu-ink);
+    background: var(--gu-quiet);
+    border: 1px solid var(--gu-line);
+    border-radius: 0.65rem;
+}
+
+.gu-rsvp-preview-note,
+.gu-wishes-empty {
+    margin: 0;
+    color: var(--gu-muted);
+    font-style: italic;
+}
+
+.gu-wishes {
+    display: grid;
+    gap: 1rem;
+}
+
+.gu-wishes-title {
+    margin: 0;
+    color: var(--gu-accent);
+    font-family: var(--gu-display);
+    font-size: clamp(1.35rem, 3vw, 1.8rem);
+}
+
+.gu-wish {
+    padding: 1rem 1.15rem;
+    background: var(--gu-surface);
+    border: 1px solid var(--gu-line);
+    border-radius: 1rem;
+}
+
+.gu-wish-name {
+    margin: 0 0 0.3rem;
+    color: var(--gu-ink);
+    font-weight: 700;
+}
+
+.gu-wish-message {
+    margin: 0;
+    color: var(--gu-muted);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.gu-wish time {
+    display: block;
+    margin-top: 0.55rem;
+    color: var(--gu-muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
 @media (max-width: 640px) {
     .gu-couple-grid,
     .gu-event-grid {
         grid-template-columns: 1fr;
+    }
+
+    .gu-rsvp-choices {
+        flex-direction: column;
     }
 
     .gu-invitation-cover::after {

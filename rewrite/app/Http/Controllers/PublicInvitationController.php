@@ -6,6 +6,7 @@ use App\Enums\InvitationStatus;
 use App\Enums\RsvpAttendance;
 use App\Models\Invitation;
 use App\Models\InvitationGuest;
+use App\Models\InvitationRsvp;
 use App\Models\InvitationSlugRedirect;
 use App\Support\InvitationGuestLinks;
 use App\Support\InvitationRsvpService;
@@ -75,7 +76,13 @@ class PublicInvitationController extends Controller
         $guestName = $guest !== null ? $guest->name : $this->guestName($request->query('to'));
         $isPersonalized = $guest !== null || $this->hasPersonalQuery($request);
 
-        return $this->render($invitation, false, $guestName, $isPersonalized);
+        return $this->render(
+            $invitation,
+            false,
+            $guestName,
+            $isPersonalized,
+            $this->rsvpService->wishes($invitation)->all(),
+        );
     }
 
     public function storeRsvp(Request $request, string $slug): RedirectResponse
@@ -160,7 +167,8 @@ class PublicInvitationController extends Controller
         return $this->render($invitation, true);
     }
 
-    private function render(Invitation $invitation, bool $isPreview, string $guestName = '', bool $isPersonalized = false): Response
+    /** @param array<int, InvitationRsvp> $wishes */
+    private function render(Invitation $invitation, bool $isPreview, string $guestName = '', bool $isPersonalized = false, array $wishes = []): Response
     {
         $page = $this->viewModel->make($invitation, $guestName);
         $theme = $this->themes->find($page['settings']['template'])
@@ -180,6 +188,8 @@ class PublicInvitationController extends Controller
             'canonicalUrl' => $isPreview ? null : route('invitation.show', ['slug' => $invitation->slug]),
             'isPreview' => $isPreview,
             'isPersonalized' => $isPersonalized,
+            'wishes' => $wishes,
+            'rsvpActionUrl' => route('invitation.rsvp', ['slug' => $invitation->slug]),
         ])->header('X-Robots-Tag', $isPreview || $isPersonalized ? 'noindex, nofollow' : 'index, follow')
             ->header('Referrer-Policy', 'no-referrer');
 
