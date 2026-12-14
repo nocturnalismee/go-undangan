@@ -47,12 +47,12 @@ final class ThemeFixture
             ],
             'family' => [
                 'groom_family' => [
-                    'father' => 'Bapak Fixture',
-                    'mother' => 'Ibu Fixture',
+                    'father' => 'Sutrisno Fixture',
+                    'mother' => 'Rahayu Fixture',
                 ],
                 'bride_family' => [
-                    'father' => 'Bapak Contoh',
-                    'mother' => 'Ibu Contoh',
+                    'father' => 'Bambang Contoh',
+                    'mother' => 'Sari Contoh',
                 ],
             ],
             'settings' => [
@@ -173,7 +173,7 @@ final class ThemeFixture
             .'</linearGradient></defs>'
             .'<rect width="640" height="480" fill="url(#g)"/>'
             .'<text x="320" y="250" font-family="serif" font-size="40" fill="#2f2a26" text-anchor="middle">'
-            .$label.'</text></svg>';
+            .htmlspecialchars($label, ENT_QUOTES | ENT_XML1, 'UTF-8').'</text></svg>';
 
         return 'data:image/svg+xml;charset=UTF-8,'.rawurlencode($svg);
     }

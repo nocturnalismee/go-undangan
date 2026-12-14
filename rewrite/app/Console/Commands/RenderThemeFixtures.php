@@ -24,15 +24,26 @@ class RenderThemeFixtures extends Command
         $output = trim((string) $this->option('output'));
         $output = $output !== '' ? $output : public_path('theme-fixtures');
 
+        $rendered = [];
+
+        foreach ($themes->all() as $key => $theme) {
+            $rendered[$key] = ['theme' => $theme, 'html' => $renderer->render($theme)];
+        }
+
         File::ensureDirectoryExists($output);
-        File::delete(File::glob($output.'/*.html'));
-        File::delete($output.'/manifest.json');
+        $this->removePreviousFixtures($output);
 
         $entries = [];
 
-        foreach ($themes->all() as $key => $theme) {
-            $html = $renderer->render($theme);
-            File::put($output.'/'.$key.'.html', $html);
+        foreach ($rendered as $key => $item) {
+            $theme = $item['theme'];
+            $html = $item['html'];
+
+            if (File::put($output.'/'.$key.'.html', $html) === false) {
+                $this->error('Unable to write theme fixture ['.$key.'] to '.$output);
+
+                return self::FAILURE;
+            }
 
             $entries[] = [
                 'key' => $key,
@@ -44,16 +55,44 @@ class RenderThemeFixtures extends Command
             ];
         }
 
-        File::put(
+        if (File::put(
             $output.'/manifest.json',
             json_encode(['themes' => $entries], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n",
-        );
+        ) === false) {
+            $this->error('Unable to write the theme fixture manifest to '.$output);
 
-        File::put($output.'/index.html', $this->index($entries));
+            return self::FAILURE;
+        }
+
+        if (File::put($output.'/index.html', $this->index($entries)) === false) {
+            $this->error('Unable to write the theme fixture index to '.$output);
+
+            return self::FAILURE;
+        }
 
         $this->info('Rendered '.count($entries).' theme fixture(s) to '.$output);
 
         return self::SUCCESS;
+    }
+
+    private function removePreviousFixtures(string $output): void
+    {
+        $manifestPath = $output.'/manifest.json';
+
+        if (File::isFile($manifestPath)) {
+            $manifest = json_decode((string) File::get($manifestPath), true);
+            $themes = is_array($manifest) ? ($manifest['themes'] ?? []) : [];
+
+            foreach ((array) $themes as $entry) {
+                $file = is_array($entry) ? ($entry['file'] ?? null) : null;
+
+                if (is_string($file) && $file !== '' && basename($file) === $file) {
+                    File::delete($output.'/'.$file);
+                }
+            }
+        }
+
+        File::delete([$output.'/index.html', $manifestPath]);
     }
 
     /** @param list<array{key: string, display_name: string, version: int, sections: list<string>, file: string, sha256: string}> $entries */

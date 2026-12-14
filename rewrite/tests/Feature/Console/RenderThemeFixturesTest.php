@@ -39,8 +39,37 @@ class RenderThemeFixturesTest extends TestCase
         $manifest = json_decode((string) file_get_contents($this->output.'/manifest.json'), true);
 
         $this->assertSame($keys, array_column($manifest['themes'], 'key'));
-        $this->assertSame(64, strlen($manifest['themes'][0]['sha256']));
-        $this->assertFileExists($this->output.'/'.$manifest['themes'][0]['file']);
+
+        $index = (string) file_get_contents($this->output.'/index.html');
+
+        foreach ($manifest['themes'] as $entry) {
+            $file = $this->output.'/'.$entry['file'];
+
+            $this->assertFileExists($file);
+            $this->assertSame(hash('sha256', (string) file_get_contents($file)), $entry['sha256']);
+            $this->assertNotSame('', $entry['display_name']);
+            $this->assertGreaterThanOrEqual(1, $entry['version']);
+            $this->assertContains('cover', $entry['sections']);
+            $this->assertStringContainsString('href="'.$entry['file'].'"', $index);
+            $this->assertStringContainsString(htmlspecialchars($entry['display_name'], ENT_QUOTES), $index);
+        }
+    }
+
+    public function test_it_preserves_unrelated_files_and_removes_previously_generated_files(): void
+    {
+        File::ensureDirectoryExists($this->output);
+        File::put($this->output.'/keep.html', 'keep');
+        File::put($this->output.'/old.html', 'old');
+        File::put(
+            $this->output.'/manifest.json',
+            json_encode(['themes' => [['file' => 'old.html']]], JSON_THROW_ON_ERROR),
+        );
+
+        $this->artisan('theme:fixtures', ['--output' => $this->output])->assertSuccessful();
+
+        $this->assertFileExists($this->output.'/keep.html');
+        $this->assertFileDoesNotExist($this->output.'/old.html');
+        $this->assertFileExists($this->output.'/manifest.json');
     }
 
     public function test_it_refuses_to_run_in_production(): void

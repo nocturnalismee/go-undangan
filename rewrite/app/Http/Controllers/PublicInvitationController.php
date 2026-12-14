@@ -10,6 +10,7 @@ use App\Models\InvitationRsvp;
 use App\Models\InvitationSlugRedirect;
 use App\Support\InvitationCalendarService;
 use App\Support\InvitationGuestLinks;
+use App\Support\InvitationPageMetadata;
 use App\Support\InvitationRsvpService;
 use App\Support\InvitationViewModel;
 use App\Support\ThemeAssetUrls;
@@ -211,19 +212,8 @@ class PublicInvitationController extends Controller
         }
 
         $style = ThemeStyle::inline($theme['tokens'] ?? []);
-        $rsvpDeadline = (string) ($page['settings']['rsvp_deadline'] ?? '');
-        $rsvpOpen = (bool) ($page['settings']['rsvp_enabled'] ?? true)
-            && ($rsvpDeadline === '' || $rsvpDeadline >= now()->toDateString());
-        $share = [
-            'title' => $page['title'],
-            'description' => $page['couple_names'] !== ''
-                ? 'Undangan pernikahan '.$page['couple_names'].'.'
-                : 'Undangan digital Go Undangan.',
-            'url' => $isPreview ? '' : route('invitation.show', ['slug' => $invitation->slug]),
-            'image' => $page['settings']['og_image'] !== ''
-                ? $page['settings']['og_image']
-                : (string) ($page['gallery'][0]['src'] ?? ''),
-        ];
+        $shareUrl = $isPreview ? '' : route('invitation.show', ['slug' => $invitation->slug]);
+        $share = InvitationPageMetadata::share($page, $shareUrl);
 
         $response = response()->view('invitations.theme', [
             'invitation' => $page,
@@ -235,7 +225,7 @@ class PublicInvitationController extends Controller
             'isPersonalized' => $isPersonalized,
             'share' => $share,
             'wishes' => $wishes,
-            'rsvpOpen' => $rsvpOpen,
+            'rsvpOpen' => InvitationPageMetadata::rsvpOpen($page['settings']),
             'rsvpActionUrl' => route('invitation.rsvp', ['slug' => $invitation->slug]),
         ])->header('X-Robots-Tag', $isPreview || $isPersonalized ? 'noindex, nofollow' : 'index, follow')
             ->header('Referrer-Policy', 'no-referrer');

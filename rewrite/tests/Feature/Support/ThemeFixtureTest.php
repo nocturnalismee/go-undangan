@@ -76,6 +76,16 @@ class ThemeFixtureTest extends TestCase
         }
     }
 
+    public function test_gallery_placeholders_are_valid_svg_documents(): void
+    {
+        foreach (ThemeFixture::invitation()['gallery'] as $photo) {
+            $svg = rawurldecode((string) substr($photo['src'], (int) strpos($photo['src'], ',') + 1));
+            $document = new \DOMDocument;
+
+            $this->assertTrue(@$document->loadXML($svg), 'Gallery placeholder is not valid SVG XML.');
+        }
+    }
+
     public function test_fixture_page_is_public_and_not_personalized(): void
     {
         $key = array_key_first(app(ThemeRegistry::class)->all());
@@ -84,7 +94,13 @@ class ThemeFixtureTest extends TestCase
         $this->assertStringContainsString('name="robots" content="index,follow"', $html);
         $this->assertStringContainsString('rel="canonical"', $html);
         $this->assertStringContainsString('Keluarga Fixture', $html);
+        $this->assertStringContainsString('Bapak Sutrisno Fixture', $html);
+        $this->assertStringContainsString('Ibu Rahayu Fixture', $html);
+        $this->assertStringNotContainsString('Bapak Bapak', $html);
+        $this->assertStringNotContainsString('Ibu Ibu', $html);
         $this->assertStringNotContainsString('Kepada Yth.', $html);
+        $this->assertStringNotContainsString('?to=', $html);
+        $this->assertStringNotContainsString('?g=', $html);
     }
 
     public function test_unknown_theme_key_fails_loudly(): void

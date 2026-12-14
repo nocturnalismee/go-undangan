@@ -2,15 +2,22 @@
 
 Theme fixtures are static, server-rendered HTML snapshots of every active theme filled with synthetic invitation content. They exist so a person can open a theme in a browser and judge layout, spacing, and readability without creating an invitation, a tenant, or any guest data.
 
-## Prerequisite
+## Prerequisites
 
-Fixtures load the public stylesheet through Vite, so build the frontend first:
+Fixtures load the public stylesheet and theme assets through URLs built from `APP_URL`, so build the frontend and serve the app first:
 
 ```bash
 npm run build
+php artisan serve
 ```
 
-The committed output is generated only for local review. The build must exist before `theme:fixtures` renders, exactly as it must before the feature tests render public pages.
+The renderer resolves the theme catalog through the cache. If the local `.env` uses a cache or database driver that is not available (for example `CACHE_STORE=database` without a migrated MySQL connection), run the command with an in-memory cache:
+
+```bash
+CACHE_STORE=array php artisan theme:fixtures
+```
+
+The generated output is local review material and is git-ignored — it is never committed. The build must exist before `theme:fixtures` renders, exactly as it must before the feature tests render public pages.
 
 ## Generate fixtures
 
@@ -24,12 +31,20 @@ The command writes to `public/theme-fixtures/` by default. Pass another director
 php artisan theme:fixtures --output=/tmp/theme-fixtures
 ```
 
+Open the index through the running server, not as a `file://` page, so the absolute stylesheet and asset URLs resolve:
+
+```text
+http://localhost:8000/theme-fixtures/index.html
+```
+
 Each run:
 
-- removes previously generated `*.html` files and `manifest.json` from the output directory;
+- renders every active theme in memory before touching the output directory;
+- removes only the files listed by the previous `manifest.json`, plus `index.html` and `manifest.json`; unrelated files in the directory are preserved;
 - writes one `{theme-key}.html` per active theme;
 - writes `index.html` linking every fixture with its display name and version;
-- writes `manifest.json` listing each theme's `key`, `display_name`, `version`, `sections`, `file`, and `sha256`.
+- writes `manifest.json` listing each theme's `key`, `display_name`, `version`, `sections`, `file`, and `sha256`;
+- fails without reporting success when any file cannot be written.
 
 ## Safety
 
@@ -43,14 +58,14 @@ A fixture uses the same view, theme registry, asset URL resolver, style builder,
 
 ## CI coverage
 
-`tests/Feature/Support/ThemeFixtureTest.php` renders every catalog theme and asserts that every manifest section has a visible marker. `tests/Feature/Console/RenderThemeFixturesTest.php` proves the command writes every fixture, index, and manifest, and that production is refused. A theme that adds a section without a fixture marker fails the suite, so fixtures cannot silently lag behind the catalog.
+`tests/Feature/Support/ThemeFixtureTest.php` renders every catalog theme and asserts that every manifest section has a visible marker, that the synthetic gallery placeholders are valid SVG documents, and that the page exposes no personalized greeting or guest token. `tests/Feature/Console/RenderThemeFixturesTest.php` proves the command writes every fixture, index, and manifest with hashes matching the file bytes, preserves unrelated files while removing previously generated ones, and refuses production. A theme that adds a section without a fixture marker fails the suite, so fixtures cannot silently lag behind the catalog.
 
 ## Adding a theme
 
 1. Add a complete `rw-*` theme under `resources/themes/{key}/` with `theme.json`, `license.json`, and a preview.
 2. Register it in the catalog.
 3. Run `npm run build` and `php artisan theme:fixtures`.
-4. Open `public/theme-fixtures/index.html` and review the new fixture.
+4. Run `npm run build`, restart `php artisan serve` if needed, run `php artisan theme:fixtures`, and open `http://localhost:8000/theme-fixtures/index.html`.
 5. Keep the theme's sections listed in its `theme.json`; the fixture test fails if a section has no marker.
 
 ## Legacy themes

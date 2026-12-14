@@ -17,12 +17,6 @@ class ThemeFixtureRenderer
     {
         $page = ThemeFixture::invitation();
         $url = route('invitation.show', ['slug' => 'contoh-undangan']);
-        $share = [
-            'title' => $page['title'],
-            'description' => 'Undangan pernikahan '.$page['couple_names'].'.',
-            'url' => $url,
-            'image' => $page['gallery'][0]['src'],
-        ];
 
         return view('invitations.theme', [
             'invitation' => $page,
@@ -32,9 +26,9 @@ class ThemeFixtureRenderer
             'canonicalUrl' => $url,
             'isPreview' => false,
             'isPersonalized' => false,
-            'share' => $share,
+            'share' => InvitationPageMetadata::share($page, $url),
             'wishes' => ThemeFixture::wishes(),
-            'rsvpOpen' => true,
+            'rsvpOpen' => InvitationPageMetadata::rsvpOpen($page['settings']),
             'rsvpActionUrl' => route('invitation.rsvp', ['slug' => 'contoh-undangan']),
             'errors' => new ViewErrorBag,
         ])->render();
