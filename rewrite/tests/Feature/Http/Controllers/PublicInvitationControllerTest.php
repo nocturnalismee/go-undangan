@@ -1036,6 +1036,149 @@ class PublicInvitationControllerTest extends TestCase
             ->assertDontSee('youtube-nocookie.com/embed/dQw4w9WgXcQ', false);
     }
 
+    public function test_public_page_exposes_open_graph_and_twitter_metadata(): void
+    {
+        $invitation = $this->invitationWithSettings([
+            'site_title' => 'Pernikahan Budi & Sari',
+            'og_image' => 'https://cdn.example/og.jpg',
+        ]);
+        $this->content($invitation, 'couple', [
+            'groom' => ['name' => 'Budi'],
+            'bride' => ['name' => 'Sari'],
+        ]);
+
+        $this->get(route('invitation.show', ['slug' => $invitation->slug]))
+            ->assertOk()
+            ->assertSee('property="og:type" content="website"', false)
+            ->assertSee('property="og:title" content="Pernikahan Budi &amp; Sari"', false)
+            ->assertSee('property="og:description" content="Undangan pernikahan Budi &amp; Sari."', false)
+            ->assertSee('property="og:url" content="'.route('invitation.show', ['slug' => $invitation->slug]).'"', false)
+            ->assertSee('property="og:image" content="https://cdn.example/og.jpg"', false)
+            ->assertSee('name="twitter:card" content="summary_large_image"', false)
+            ->assertSee('name="twitter:title" content="Pernikahan Budi &amp; Sari"', false)
+            ->assertSee('name="twitter:image" content="https://cdn.example/og.jpg"', false);
+    }
+
+    public function test_metadata_omits_unsafe_images_and_personalized_guest_names(): void
+    {
+        $safe = $this->invitationWithSettings(['og_image' => 'javascript:alert(1)']);
+        $this->content($safe, 'couple', [
+            'groom' => ['name' => 'Budi'],
+            'bride' => ['name' => 'Sari'],
+        ]);
+
+        $this->get(route('invitation.show', ['slug' => $safe->slug]))
+            ->assertOk()
+            ->assertDontSee('property="og:image"', false)
+            ->assertDontSee('name="twitter:image"', false);
+
+        $personal = $this->invitation();
+        $this->content($personal, 'couple', [
+            'groom' => ['name' => 'Budi'],
+            'bride' => ['name' => 'Sari'],
+        ]);
+        $guest = $this->guest($personal, ['name' => 'Tamu Rahasia']);
+        [$url] = $this->issueLink($guest);
+
+        $this->get($url)
+            ->assertOk()
+            ->assertSee('content="noindex,nofollow"', false)
+            ->assertDontSee('og:description" content="Undangan pernikahan Tamu Rahasia', false)
+            ->assertDontSee('og:title" content="Tamu Rahasia', false);
+    }
+
+    public function test_ics_downloads_the_selected_event_in_the_invitation_timezone(): void
+    {
+        $invitation = $this->invitationWithSettings(['timezone' => 'WITA']);
+        $this->content($invitation, 'couple', [
+            'groom' => ['name' => 'Budi'],
+            'bride' => ['name' => 'Sari'],
+        ]);
+        $this->content($invitation, 'events', [
+            'akad' => [
+                'date' => '2026-12-20',
+                'time_start' => '09:00',
+                'time_end' => '11:00',
+                'venue' => 'Balai; Kartini',
+                'address' => 'Jl. Mawar, No. 1',
+                'maps_url' => 'https://maps.example/x',
+            ],
+            'resepsi' => [
+                'date' => '2026-12-20',
+                'time_start' => '19:00',
+            ],
+        ]);
+
+        $response = $this->get(route('invitation.ics', ['slug' => $invitation->slug, 'event' => 'akad']));
+
+        $response->assertOk()
+            ->assertHeader('Content-Type', 'text/calendar; charset=utf-8')
+            ->assertHeader('Content-Disposition', 'attachment; filename="undangan-'.$invitation->slug.'-akad.ics"');
+
+        $body = $response->getContent();
+
+        $this->assertStringContainsString("DTSTART;TZID=Asia/Makassar:20261220T090000\r\n", $body);
+        $this->assertStringContainsString('SUMMARY:Akad Nikah', $body);
+        $this->assertStringContainsString('LOCATION:Balai\; Kartini\, Jl. Mawar\, No. 1', $body);
+        $this->assertStringContainsString('BEGIN:VALARM', $body);
+        $this->assertStringNotContainsString('Resepsi', $body);
+    }
+
+    public function test_ics_includes_all_events_and_folds_long_lines(): void
+    {
+        $invitation = $this->invitation();
+        $this->content($invitation, 'events', [
+            'akad' => [
+                'date' => '2026-12-20',
+                'time_start' => '09:00',
+                'address' => str_repeat('Jalan Panjang ', 10),
+            ],
+            'resepsi' => [
+                'date' => '2026-12-20',
+                'time_start' => '19:00',
+            ],
+        ]);
+
+        $body = $this->get(route('invitation.ics', ['slug' => $invitation->slug]))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertSame(2, substr_count($body, 'BEGIN:VEVENT'));
+        $this->assertStringContainsString('SUMMARY:Akad Nikah', $body);
+        $this->assertStringContainsString('SUMMARY:Resepsi', $body);
+        $this->assertStringContainsString("\r\n ", $body);
+
+        foreach (explode("\r\n", $body) as $line) {
+            $this->assertLessThanOrEqual(75, strlen($line));
+        }
+    }
+
+    public function test_ics_is_not_available_for_non_live_invitations_or_missing_events(): void
+    {
+        $empty = $this->invitation();
+        $this->get(route('invitation.ics', ['slug' => $empty->slug]))
+            ->assertNotFound()
+            ->assertSee('Jadwal acara belum tersedia.');
+
+        $expired = $this->invitation(['expires_at' => now()->subMinute()]);
+        $this->content($expired, 'events', ['akad' => ['date' => '2026-12-20']]);
+        $this->get(route('invitation.ics', ['slug' => $expired->slug]))->assertNotFound();
+
+        $draft = $this->invitation(['status' => InvitationStatus::Draft, 'published_at' => null]);
+        $this->content($draft, 'events', ['akad' => ['date' => '2026-12-20']]);
+        $this->get(route('invitation.ics', ['slug' => $draft->slug]))->assertNotFound();
+    }
+
+    /** @param array<string, mixed> $data */
+    private function content(Invitation $invitation, string $section, array $data): void
+    {
+        InvitationContent::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'section' => $section,
+            'data' => $data,
+        ]);
+    }
+
     /** @param array<string, mixed> $settings */
     private function invitationWithSettings(array $settings, array $attributes = []): Invitation
     {

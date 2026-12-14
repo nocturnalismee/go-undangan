@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PublicInvitationController;
+use App\Http\Controllers\PublicSitemapController;
 use App\Support\InvitationSlug;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +22,13 @@ Route::post('/{slug}/rsvp', [PublicInvitationController::class, 'storeRsvp'])
     ->middleware('throttle:invitation-rsvp')
     ->where('slug', InvitationSlug::ROUTE_PATTERN)
     ->name('invitation.rsvp');
+
+Route::get('/sitemap.xml', [PublicSitemapController::class, 'index'])
+    ->name('sitemap');
+
+Route::get('/{slug}/ics', [PublicInvitationController::class, 'ics'])
+    ->where('slug', InvitationSlug::ROUTE_PATTERN)
+    ->name('invitation.ics');
 
 Route::get('/{slug}', [PublicInvitationController::class, 'show'])
     ->where('slug', InvitationSlug::ROUTE_PATTERN)

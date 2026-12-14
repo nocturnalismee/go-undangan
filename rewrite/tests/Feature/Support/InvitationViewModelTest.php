@@ -170,6 +170,18 @@ class InvitationViewModelTest extends TestCase
         $this->assertSame([], $page['wishlist']);
     }
 
+    public function test_og_image_is_projected_through_safe_url(): void
+    {
+        $safe = $this->invitation(['og_image' => 'https://cdn.example/og.jpg']);
+        $this->assertSame(
+            'https://cdn.example/og.jpg',
+            app(InvitationViewModel::class)->make($safe)['settings']['og_image'],
+        );
+
+        $unsafe = $this->invitation(['og_image' => 'javascript:alert(1)']);
+        $this->assertSame('', app(InvitationViewModel::class)->make($unsafe)['settings']['og_image']);
+    }
+
     public function test_file_video_uses_a_direct_source(): void
     {
         $invitation = $this->invitation([

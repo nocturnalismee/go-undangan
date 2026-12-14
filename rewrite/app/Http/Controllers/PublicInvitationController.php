@@ -8,6 +8,7 @@ use App\Models\Invitation;
 use App\Models\InvitationGuest;
 use App\Models\InvitationRsvp;
 use App\Models\InvitationSlugRedirect;
+use App\Support\InvitationCalendarService;
 use App\Support\InvitationGuestLinks;
 use App\Support\InvitationRsvpService;
 use App\Support\InvitationViewModel;
@@ -27,6 +28,7 @@ class PublicInvitationController extends Controller
         private readonly ThemeAssetUrls $themeAssetUrls,
         private readonly InvitationGuestLinks $guestLinks,
         private readonly InvitationRsvpService $rsvpService,
+        private readonly InvitationCalendarService $calendar,
     ) {}
 
     public function show(Request $request, string $slug): Response|RedirectResponse
@@ -160,6 +162,34 @@ class PublicInvitationController extends Controller
         return $this->rsvpSuccess($invitation, (bool) $rsvp->wasRecentlyCreated);
     }
 
+    public function ics(Request $request, string $slug): Response
+    {
+        $invitation = Invitation::query()->with('contents')->where('slug', $slug)->first();
+
+        if ($invitation === null || ! $this->isLive($invitation)) {
+            return $this->calendarError();
+        }
+
+        $event = $request->query('event');
+        $event = is_string($event) && in_array($event, ['akad', 'resepsi'], true) ? $event : null;
+        $body = $this->calendar->make($invitation, $event);
+
+        if ($body === null) {
+            return $this->calendarError();
+        }
+
+        $filename = 'undangan-'.preg_replace('/[^a-z0-9-]+/', '', strtolower($invitation->slug));
+
+        if ($event !== null) {
+            $filename .= '-'.$event;
+        }
+
+        return response($body, 200)
+            ->header('Content-Type', 'text/calendar; charset=utf-8')
+            ->header('Content-Disposition', 'attachment; filename="'.$filename.'.ics"')
+            ->header('Cache-Control', 'public, max-age=3600');
+    }
+
     public function preview(string $slug): Response
     {
         $invitation = Invitation::query()->with('contents')->where('slug', $slug)->firstOrFail();
@@ -183,6 +213,16 @@ class PublicInvitationController extends Controller
         $rsvpDeadline = (string) ($page['settings']['rsvp_deadline'] ?? '');
         $rsvpOpen = (bool) ($page['settings']['rsvp_enabled'] ?? true)
             && ($rsvpDeadline === '' || $rsvpDeadline >= now()->toDateString());
+        $share = [
+            'title' => $page['title'],
+            'description' => $page['couple_names'] !== ''
+                ? 'Undangan pernikahan '.$page['couple_names'].'.'
+                : 'Undangan digital Go Undangan.',
+            'url' => $isPreview ? '' : route('invitation.show', ['slug' => $invitation->slug]),
+            'image' => $page['settings']['og_image'] !== ''
+                ? $page['settings']['og_image']
+                : (string) ($page['gallery'][0]['src'] ?? ''),
+        ];
 
         $response = response()->view('invitations.theme', [
             'invitation' => $page,
@@ -192,6 +232,7 @@ class PublicInvitationController extends Controller
             'canonicalUrl' => $isPreview ? null : route('invitation.show', ['slug' => $invitation->slug]),
             'isPreview' => $isPreview,
             'isPersonalized' => $isPersonalized,
+            'share' => $share,
             'wishes' => $wishes,
             'rsvpOpen' => $rsvpOpen,
             'rsvpActionUrl' => route('invitation.rsvp', ['slug' => $invitation->slug]),
@@ -226,6 +267,21 @@ class PublicInvitationController extends Controller
         return redirect()
             ->to(route('invitation.show', ['slug' => $invitation->slug]).'#rsvp')
             ->with('status', $created ? 'Terima kasih! RSVP Anda telah diterima.' : 'Terima kasih! Konfirmasi Anda telah diperbarui.');
+    }
+
+    private function isLive(Invitation $invitation): bool
+    {
+        return $invitation->status === InvitationStatus::Published
+            && $invitation->published_at !== null
+            && $invitation->published_at->lessThanOrEqualTo(now())
+            && ($invitation->starts_at === null || $invitation->starts_at->lessThanOrEqualTo(now()))
+            && ($invitation->expires_at === null || $invitation->expires_at->isFuture());
+    }
+
+    private function calendarError(): Response
+    {
+        return response('Jadwal acara belum tersedia.', 404)
+            ->header('Content-Type', 'text/plain; charset=utf-8');
     }
 
     private function guestName(mixed $value): string

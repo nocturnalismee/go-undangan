@@ -9,6 +9,23 @@
         @php($canonicalUrl = $__env->yieldContent('canonical', url()->current()))
         @if ($canonicalUrl !== '')
             <link rel="canonical" href="{{ $canonicalUrl }}">
+    @isset($share)
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="{{ $share['title'] }}">
+        <meta property="og:description" content="{{ $share['description'] }}">
+        @if ($share['url'] !== '')
+            <meta property="og:url" content="{{ $share['url'] }}">
+        @endif
+        @if ($share['image'] !== '')
+            <meta property="og:image" content="{{ $share['image'] }}">
+        @endif
+        <meta name="twitter:card" content="{{ $share['image'] !== '' ? 'summary_large_image' : 'summary' }}">
+        <meta name="twitter:title" content="{{ $share['title'] }}">
+        <meta name="twitter:description" content="{{ $share['description'] }}">
+        @if ($share['image'] !== '')
+            <meta name="twitter:image" content="{{ $share['image'] }}">
+        @endif
+    @endisset
         @endif
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
