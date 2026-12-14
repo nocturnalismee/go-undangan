@@ -61,4 +61,10 @@ class Invitation extends Model
     {
         return $this->hasMany(InvitationRsvp::class);
     }
+
+    /** @return HasMany<InvitationGallery, $this> */
+    public function galleries(): HasMany
+    {
+        return $this->hasMany(InvitationGallery::class);
+    }
 }

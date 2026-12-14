@@ -6,6 +6,7 @@ use App\Enums\InvitationStatus;
 use App\Enums\RsvpAttendance;
 use App\Models\Invitation;
 use App\Models\InvitationContent;
+use App\Models\InvitationGallery;
 use App\Models\InvitationGuest;
 use App\Models\InvitationRsvp;
 use App\Models\InvitationSlugRedirect;
@@ -905,6 +906,134 @@ class PublicInvitationControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Doa pratinjau')
             ->assertDontSee('Belum ada ucapan. Jadilah yang pertama.');
+    }
+
+    public function test_media_sections_render_when_data_exists(): void
+    {
+        $invitation = $this->invitationWithSettings([
+            'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'video_type' => 'youtube',
+            'music_url' => 'https://cdn.example/song.mp3',
+            'music_title' => 'Nyanyian',
+            'music_artist' => 'Penyanyi',
+            'gift_address' => 'Jl. Mawar 1',
+            'gift_recipient' => 'Budi',
+        ]);
+
+        InvitationContent::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'section' => 'bank_accounts',
+            'data' => [['bank' => 'BCA', 'account_name' => 'Budi', 'account_number' => '987-654-3210']],
+        ]);
+        InvitationContent::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'section' => 'wishlist',
+            'data' => [['item' => 'Blender', 'note' => 'Untuk dapur', 'link' => 'https://shop.example/blender']],
+        ]);
+        InvitationGallery::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'filename' => 'foto satu.jpg',
+            'caption' => 'Akad',
+            'sort_order' => 1,
+        ]);
+
+        $this->get(route('invitation.show', ['slug' => $invitation->slug]))
+            ->assertOk()
+            ->assertSee('id="galeri"', false)
+            ->assertSee('/uploads/gallery/foto%20satu.jpg', false)
+            ->assertSee('alt="Akad"', false)
+            ->assertSee('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', false)
+            ->assertSee('https://cdn.example/song.mp3', false)
+            ->assertSee('Nyanyian')
+            ->assertSee('Penyanyi')
+            ->assertSee('Jl. Mawar 1')
+            ->assertSee('BCA')
+            ->assertSee('9876543210')
+            ->assertSee('Blender');
+    }
+
+    public function test_media_sections_are_omitted_when_data_is_missing_or_unsafe(): void
+    {
+        $invitation = $this->invitationWithSettings([
+            'video_url' => 'javascript:alert(1)',
+            'music_url' => 'data:text/html,evil',
+        ]);
+
+        InvitationContent::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'section' => 'bank_accounts',
+            'data' => [['bank' => 'Palsu', 'account_name' => 'X', 'account_number' => '1234567890']],
+        ]);
+        InvitationContent::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'section' => 'wishlist',
+            'data' => [['item' => 'Contoh item kado', 'link' => 'javascript:alert(1)']],
+        ]);
+
+        foreach (['../secret.jpg', 'bad/child.jpg', "bad\nname.jpg"] as $filename) {
+            InvitationGallery::query()->create([
+                'invitation_id' => $invitation->getKey(),
+                'filename' => $filename,
+            ]);
+        }
+
+        $this->get(route('invitation.show', ['slug' => $invitation->slug]))
+            ->assertOk()
+            ->assertDontSee('id="galeri"', false)
+            ->assertDontSee('id="video"', false)
+            ->assertDontSee('id="musik"', false)
+            ->assertDontSee('id="hadiah"', false)
+            ->assertDontSee('id="wishlist"', false);
+    }
+
+    public function test_media_text_is_escaped_and_gallery_is_scoped_to_the_invitation(): void
+    {
+        $invitation = $this->invitationWithSettings([
+            'gift_address' => '<b>Jl. Mawar</b>',
+        ]);
+        $other = $this->invitation();
+
+        InvitationContent::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'section' => 'bank_accounts',
+            'data' => [['bank' => '<i>BCA</i>', 'account_name' => '<b>Budi</b>', 'account_number' => '123456789']],
+        ]);
+        InvitationContent::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'section' => 'wishlist',
+            'data' => [['item' => '<b>Blender</b>', 'note' => '<script>alert(1)</script>']],
+        ]);
+        InvitationGallery::query()->create([
+            'invitation_id' => $invitation->getKey(),
+            'filename' => 'kita.jpg',
+            'caption' => '<script>alert(1)</script>',
+        ]);
+        InvitationGallery::query()->create([
+            'invitation_id' => $other->getKey(),
+            'filename' => 'orang-lain.jpg',
+        ]);
+
+        $this->get(route('invitation.show', ['slug' => $invitation->slug]))
+            ->assertOk()
+            ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
+            ->assertSee('&lt;i&gt;BCA&lt;/i&gt;', false)
+            ->assertSee('&lt;b&gt;Blender&lt;/b&gt;', false)
+            ->assertDontSee('<script>alert(1)</script>', false)
+            ->assertDontSee('orang-lain.jpg');
+    }
+
+    public function test_hero_video_placement_is_not_rendered_as_a_section(): void
+    {
+        $invitation = $this->invitationWithSettings([
+            'video_url' => 'https://youtu.be/dQw4w9WgXcQ',
+            'video_type' => 'youtube',
+            'video_placement' => 'hero',
+        ]);
+
+        $this->get(route('invitation.show', ['slug' => $invitation->slug]))
+            ->assertOk()
+            ->assertDontSee('id="video"', false)
+            ->assertDontSee('youtube-nocookie.com/embed/dQw4w9WgXcQ', false);
     }
 
     /** @param array<string, mixed> $settings */
