@@ -1,6 +1,6 @@
 # Public Invitation Responsive, Keyboard, and Media Hardening Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Harden the server-rendered public invitation for small phones, keyboard users, reduced-motion preferences, and expensive media without adding JavaScript or changing the invitation contract.
 
@@ -40,7 +40,7 @@
 **Interfaces:**
 - Produces: `<main id="main-content" tabindex="-1">` and `.gu-rsvp-choices label`/`.gu-rsvp-check` minimum target height, consumed by Tasks 2–3.
 
-- [ ] **Step 1: Write the failing accessibility test**
+- [x] **Step 1: Write the failing accessibility test**
 
 Add to `PublicInvitationControllerTest`:
 
@@ -61,12 +61,12 @@ public function test_public_page_is_keyboard_friendly_and_touch_sized(): void
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `php artisan test tests/Feature/Http/Controllers/PublicInvitationControllerTest.php --filter=keyboard_friendly --compact`
 Expected: FAIL because `<main>` has no `tabindex="-1"`.
 
-- [ ] **Step 3: Implement the landmark and target sizing**
+- [x] **Step 3: Implement the landmark and target sizing**
 
 In `layouts/public.blade.php`, change `<main id="main-content">` to `<main id="main-content" tabindex="-1">`.
 
@@ -81,12 +81,12 @@ In `public.css`, after the `.gu-rsvp-choices label, .gu-rsvp-check` rule, add:
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `php artisan test tests/Feature/Http/Controllers/PublicInvitationControllerTest.php --filter=keyboard_friendly --compact`
 Expected: PASS (1 test, ≥5 assertions).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add rewrite/resources/views/layouts/public.blade.php rewrite/resources/css/public.css rewrite/tests/Feature/Http/Controllers/PublicInvitationControllerTest.php
@@ -105,7 +105,7 @@ git commit -m "Add keyboard landmark and touch target sizing"
 - Consumes: the public CSS entry is still `resources/css/public.css`.
 - Produces: 480 px breakpoint, `min-width: 0` grid cards, and long-content wrapping used by the visual fixture review.
 
-- [ ] **Step 1: Write the failing stylesheet contract test**
+- [x] **Step 1: Write the failing stylesheet contract test**
 
 Create `rewrite/tests/Feature/Support/PublicStylesheetTest.php`:
 
@@ -131,12 +131,12 @@ class PublicStylesheetTest extends TestCase
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `php artisan test tests/Feature/Support/PublicStylesheetTest.php --compact`
 Expected: FAIL because the 480 px breakpoint and a general `min-width: 0` guard are absent.
 
-- [ ] **Step 3: Implement the responsive guards**
+- [x] **Step 3: Implement the responsive guards**
 
 In `public.css`:
 
@@ -159,12 +159,12 @@ In `public.css`:
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `php artisan test tests/Feature/Support/PublicStylesheetTest.php --compact`
 Expected: PASS (1 test, 5 assertions).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add rewrite/resources/css/public.css rewrite/tests/Feature/Support/PublicStylesheetTest.php
@@ -183,7 +183,7 @@ git commit -m "Harden public layout for small phones and long content"
 **Interfaces:**
 - Produces: gallery `fetchpriority="low"`, file video `preload="none"` + unconditional `playsinline`, cover dimensions/priority unchanged and asserted.
 
-- [ ] **Step 1: Write the failing media test**
+- [x] **Step 1: Write the failing media test**
 
 Add to `PublicInvitationControllerTest`:
 
@@ -207,12 +207,12 @@ public function test_public_page_defers_below_the_fold_media(): void
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run: `php artisan test tests/Feature/Http/Controllers/PublicInvitationControllerTest.php --filter=defers_below_the_fold_media --compact`
 Expected: FAIL because gallery images have no `fetchpriority="low"`.
 
-- [ ] **Step 3: Implement the media attributes**
+- [x] **Step 3: Implement the media attributes**
 
 In `gallery.blade.php`, add `fetchpriority="low"` to each `<img>` after `decoding="async"`.
 
@@ -222,12 +222,12 @@ In `video.blade.php`, make file video `preload="none"` and `playsinline` uncondi
 <video class="gu-video-player" controls preload="none" playsinline @if ($video['autoplay']) autoplay muted @endif>
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `php artisan test tests/Feature/Http/Controllers/PublicInvitationControllerTest.php --filter=defers_below_the_fold_media --compact`
 Expected: PASS (1 test).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add rewrite/resources/views/invitations/sections/gallery.blade.php rewrite/resources/views/invitations/sections/video.blade.php rewrite/tests/Feature/Http/Controllers/PublicInvitationControllerTest.php
@@ -245,7 +245,7 @@ git commit -m "Defer below-the-fold media work"
 **Interfaces:**
 - Consumes: all prior tasks.
 
-- [ ] **Step 1: Run the full gate**
+- [x] **Step 1: Run the full gate**
 
 Run from `rewrite/`:
 
@@ -263,7 +263,7 @@ npm audit --omit=dev --audit-level=high
 
 Expected: formatting clean, PHPStan 0 errors, all tests pass, npm checks/build clean, 1 theme manifest valid, audits clean.
 
-- [ ] **Step 2: Render fixtures and inspect responsive states**
+- [x] **Step 2: Render fixtures and inspect responsive states**
 
 ```bash
 CACHE_STORE=array php artisan theme:fixtures
@@ -272,16 +272,16 @@ php artisan serve
 
 Open `http://localhost:8000/theme-fixtures/index.html` at 320, 375, 768, and 1280 px. Confirm: no horizontal scroll, one-column cards at ≤640, 44 px touch targets, visible focus when tabbing, no gallery/video eager loading, and reduced-motion disables smooth scrolling.
 
-- [ ] **Step 3: Commit the tick**
+- [x] **Step 3: Commit the tick**
 
-Change `docs/rewrite/TASKS.md:60` `- [ ] **INV-12 P1**` to `- [x] **INV-12 P1**`; set the spec status to implemented; tick this plan's boxes.
+Change `docs/rewrite/TASKS.md:60` `- [x] **INV-12 P1**` to `- [x] **INV-12 P1**`; set the spec status to implemented; tick this plan's boxes.
 
 ```bash
 git add docs/rewrite/TASKS.md docs/superpowers/specs/2026-12-14-public-responsive-keyboard-media-design.md docs/superpowers/plans/2026-12-14-public-responsive-keyboard-media.md
 git commit -m "Mark responsive and media task complete"
 ```
 
-- [ ] **Step 4: Push and watch CI**
+- [x] **Step 4: Push and watch CI**
 
 ```bash
 git push origin main

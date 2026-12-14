@@ -1,5 +1,7 @@
 # Public invitation responsive, keyboard, and media hardening — design
 
+Status: implemented.
+
 ## Intent
 
 Make the server-rendered invitation page hold up on small phones, with keyboard and assistive technology, and with expensive media, without adding JavaScript or changing the public contract. INV-12 in `docs/rewrite/TASKS.md` asks for responsive/mobile, reduced motion, keyboard, and media optimization. The page already renders without JavaScript; this work closes the remaining gaps inside `resources/css/public.css`, the public layout, and the media markup.
