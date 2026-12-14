@@ -50,7 +50,7 @@
   - `ThemeManifestValidator::__construct(?string $themeRoot = null, array $retiredKeys = [])` stays unchanged; `motion` is validated when present.
   - `ThemeRegistry::__construct(ThemeManifestValidator $validator, ?string $themeRoot = null)`; `all()` scans `$themeRoot ?? resource_path('themes')` and the resolved manifest includes inherited `motion`.
 
-- [ ] **Step 1: Write the failing `ThemeMotion` test**
+- [x] **Step 1: Write the failing `ThemeMotion` test**
 
 Create `rewrite/tests/Feature/Support/ThemeMotionTest.php`:
 
@@ -80,12 +80,12 @@ class ThemeMotionTest extends TestCase
 }
 ```
 
-- [ ] **Step 2: Run the test to verify it fails**
+- [x] **Step 2: Run the test to verify it fails**
 
 Run from `rewrite/`: `php artisan test tests/Feature/Support/ThemeMotionTest.php --compact`
 Expected: FAIL/error with `Class "App\Support\ThemeMotion" not found`.
 
-- [ ] **Step 3: Implement `ThemeMotion`**
+- [x] **Step 3: Implement `ThemeMotion`**
 
 Create `rewrite/app/Support/ThemeMotion.php`:
 
@@ -102,12 +102,12 @@ final class ThemeMotion
 }
 ```
 
-- [ ] **Step 4: Run the test to verify it passes**
+- [x] **Step 4: Run the test to verify it passes**
 
 Run: `php artisan test tests/Feature/Support/ThemeMotionTest.php --compact`
 Expected: 2 passed.
 
-- [ ] **Step 5: Write the failing validator test**
+- [x] **Step 5: Write the failing validator test**
 
 Create `rewrite/tests/Feature/Support/ThemeManifestValidatorTest.php`:
 
@@ -195,12 +195,12 @@ class ThemeManifestValidatorTest extends TestCase
 }
 ```
 
-- [ ] **Step 6: Run the validator test to verify it fails**
+- [x] **Step 6: Run the validator test to verify it fails**
 
 Run: `php artisan test tests/Feature/Support/ThemeManifestValidatorTest.php --compact`
 Expected: FAIL because unknown/malformed motion currently produces no error.
 
-- [ ] **Step 7: Implement validator support**
+- [x] **Step 7: Implement validator support**
 
 In `ThemeManifestValidator::scan()`, after `$this->validateTokens(...)`, add:
 
@@ -225,12 +225,12 @@ private function validateMotion(string $folder, mixed $motion, array &$errors): 
 }
 ```
 
-- [ ] **Step 8: Run the validator test to verify it passes**
+- [x] **Step 8: Run the validator test to verify it passes**
 
 Run: `php artisan test tests/Feature/Support/ThemeManifestValidatorTest.php --compact`
 Expected: 2 passed.
 
-- [ ] **Step 9: Write the failing registry inheritance test**
+- [x] **Step 9: Write the failing registry inheritance test**
 
 Create `rewrite/tests/Feature/Support/ThemeRegistryTest.php`:
 
@@ -309,12 +309,12 @@ class ThemeRegistryTest extends TestCase
 }
 ```
 
-- [ ] **Step 10: Run the registry test to verify it fails**
+- [x] **Step 10: Run the registry test to verify it fails**
 
 Run: `php artisan test tests/Feature/Support/ThemeRegistryTest.php --compact`
 Expected: FAIL because `ThemeRegistry` constructor does not accept a root and does not inherit `motion`.
 
-- [ ] **Step 11: Implement registry root and motion inheritance**
+- [x] **Step 11: Implement registry root and motion inheritance**
 
 In `ThemeRegistry`, change the constructor to:
 
@@ -337,12 +337,12 @@ In `resolve()`, change the inheritance loop to:
 foreach (['assets', 'options', 'tokens', 'motion'] as $keyName) {
 ```
 
-- [ ] **Step 12: Run the registry test to verify it passes**
+- [x] **Step 12: Run the registry test to verify it passes**
 
 Run: `php artisan test tests/Feature/Support/ThemeRegistryTest.php --compact`
 Expected: 1 passed.
 
-- [ ] **Step 13: Document the manifest field**
+- [x] **Step 13: Document the manifest field**
 
 In `docs/rewrite/THEME-MANIFEST-CONTRACT.md`, add `motion` to the JSON example and add a paragraph:
 
@@ -355,7 +355,7 @@ parent's `motion` unless it declares its own; `"motion": null` disables an
 inherited preset.
 ```
 
-- [ ] **Step 14: Run the task suite and commit**
+- [x] **Step 14: Run the task suite and commit**
 
 Run: `php artisan test tests/Feature/Support/ThemeMotionTest.php tests/Feature/Support/ThemeManifestValidatorTest.php tests/Feature/Support/ThemeRegistryTest.php --compact`
 Expected: 5 passed.
@@ -379,7 +379,7 @@ git commit -m "Add theme motion manifest contract"
 - Consumes: `ThemeMotion::preset(mixed $motion): ?string`; `ThemeFixtureRenderer::render(array $theme): string`; `ThemeFixtureRenderer::renderKey(string $key): string`.
 - Produces: the invitation root carries `data-motion-preset="{name}"` only when `ThemeMotion::preset()` returns non-null; no attribute for static themes or unknown names.
 
-- [ ] **Step 1: Write the failing renderer tests**
+- [x] **Step 1: Write the failing renderer tests**
 
 Append to `ThemeFixtureTest`:
 
@@ -407,12 +407,12 @@ public function test_catalog_fixture_stays_static_without_a_declared_preset(): v
 }
 ```
 
-- [ ] **Step 2: Run the renderer tests to verify they fail**
+- [x] **Step 2: Run the renderer tests to verify they fail**
 
 Run: `php artisan test tests/Feature/Support/ThemeFixtureTest.php --filter=motion --compact`
 Expected: FAIL because the rendered root has no `data-motion-preset` attribute.
 
-- [ ] **Step 3: Emit the attribute in the invitation view**
+- [x] **Step 3: Emit the attribute in the invitation view**
 
 In `rewrite/resources/views/invitations/theme.blade.php`, compute the preset before the root and add the attribute conditionally:
 
@@ -423,12 +423,12 @@ In `rewrite/resources/views/invitations/theme.blade.php`, compute the preset bef
 
 Keep the rest of the view unchanged.
 
-- [ ] **Step 4: Run the renderer tests to verify they pass**
+- [x] **Step 4: Run the renderer tests to verify they pass**
 
 Run: `php artisan test tests/Feature/Support/ThemeFixtureTest.php --compact`
 Expected: 7 passed.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add rewrite/resources/views/invitations/theme.blade.php rewrite/tests/Feature/Support/ThemeFixtureTest.php
@@ -455,7 +455,7 @@ git commit -m "Render theme motion preset attribute"
   - `findMotionPreset(name: string): MotionPreset | undefined` in `motionPresets.ts`; `fade-rise` is the only registered name.
   - The public layout loads `resources/css/public.css` and `resources/js/public.ts`.
 
-- [ ] **Step 1: Write the failing layout test**
+- [x] **Step 1: Write the failing layout test**
 
 Append to `PublicInvitationControllerTest`:
 
@@ -474,12 +474,12 @@ public function test_public_page_loads_the_public_motion_entry(): void
 }
 ```
 
-- [ ] **Step 2: Run the layout test to verify it fails**
+- [x] **Step 2: Run the layout test to verify it fails**
 
 Run: `php artisan test tests/Feature/Http/Controllers/PublicInvitationControllerTest.php --filter=public_motion_entry --compact`
 Expected: FAIL because the current build manifest has no `resources/js/public.ts` entry.
 
-- [ ] **Step 3: Export the adapter context type**
+- [x] **Step 3: Export the adapter context type**
 
 In `rewrite/resources/js/lib/motion.ts`, change:
 
@@ -493,7 +493,7 @@ to:
 export type MotionContext = {
 ```
 
-- [ ] **Step 4: Create the application-owned preset registry**
+- [x] **Step 4: Create the application-owned preset registry**
 
 Create `rewrite/resources/js/lib/motionPresets.ts`:
 
@@ -528,7 +528,7 @@ export function findMotionPreset(name: string): MotionPreset | undefined {
 }
 ```
 
-- [ ] **Step 5: Create the public entry**
+- [x] **Step 5: Create the public entry**
 
 Create `rewrite/resources/js/public.ts`:
 
@@ -551,7 +551,7 @@ for (const root of roots) {
 }
 ```
 
-- [ ] **Step 6: Load the public entry from the layout**
+- [x] **Step 6: Load the public entry from the layout**
 
 In `rewrite/resources/views/layouts/public.blade.php`, replace:
 
@@ -565,7 +565,7 @@ with:
 @vite(['resources/css/public.css', 'resources/js/public.ts'])
 ```
 
-- [ ] **Step 7: Build and type-check**
+- [x] **Step 7: Build and type-check**
 
 Run from `rewrite/`: `npm run build`
 Expected: build succeeds, prints a `public.ts` JavaScript asset in the output, and publishes 2 theme files.
@@ -576,12 +576,12 @@ Expected: exit 0.
 Run: `npm run check`
 Expected: formatting and lint pass.
 
-- [ ] **Step 8: Run the layout test to verify it passes**
+- [x] **Step 8: Run the layout test to verify it passes**
 
 Run: `php artisan test tests/Feature/Http/Controllers/PublicInvitationControllerTest.php --filter=public_motion_entry --compact`
 Expected: 1 passed.
 
-- [ ] **Step 9: Record the bundle impact**
+- [x] **Step 9: Record the bundle impact**
 
 Measure total JS bytes and independently gzipped bytes under `rewrite/public/build/assets`:
 
@@ -592,7 +592,7 @@ for f in public/build/assets/*.js; do gzip -c "$f" | wc -c; done | awk '{total +
 
 Update the measured-bundle paragraph in `docs/rewrite/ANIMATION-FOUNDATION.md` with the new asset count, total bytes, gzipped bytes, and a note that `resources/js/public.ts` is now the first entry importing the adapter, so Anime.js is intentionally present on public invitation pages only.
 
-- [ ] **Step 10: Update the public rendering contract**
+- [x] **Step 10: Update the public rendering contract**
 
 In `docs/rewrite/PUBLIC-RENDERING.md`, replace the sentence claiming public pages load only `resources/css/public.css` with:
 
@@ -605,7 +605,7 @@ never ship JavaScript. Without JavaScript, every section and control remains
 visible and usable.
 ```
 
-- [ ] **Step 11: Run the task suite and commit**
+- [x] **Step 11: Run the task suite and commit**
 
 Run: `php artisan test tests/Feature/Http/Controllers/PublicInvitationControllerTest.php tests/Feature/Support/ThemeFixtureTest.php --compact`
 Expected: 61 passed (53 existing controller tests + 1 new layout test, plus 7 fixture tests).
@@ -630,7 +630,7 @@ git commit -m "Load allowlisted theme motion presets"
 - Consumes: every deliverable from Tasks 1–3.
 - Produces: a pushed `main` with green `Rewrite CI` and the INV-13 backlog row ticked.
 
-- [ ] **Step 1: Run the full quality gate from `rewrite/`**
+- [x] **Step 1: Run the full quality gate from `rewrite/`**
 
 Run each command and require success:
 
@@ -648,7 +648,7 @@ npm audit --omit=dev --audit-level=high
 
 Expected: Pint passes; PHPStan reports 0 errors; PHPUnit reports 0 failures; npm check/types/build pass; `Validated 1 theme manifest(s).`; both audits report no advisories/vulnerabilities.
 
-- [ ] **Step 2: Smoke the public entry in a real browser**
+- [x] **Step 2: Smoke the public entry in a real browser**
 
 From `rewrite/`, generate fixtures and serve the app:
 
@@ -674,11 +674,11 @@ google-chrome --headless=new --disable-gpu --no-sandbox --force-prefers-reduced-
 
 Expected: the normal DOM shows inline animation styles on the `fade-rise` root's sections; the unknown root remains without inline animation styles; the reduced-motion DOM shows no animation styles on either root and all text remains present. Delete `rewrite/public/motion-smoke.html` afterwards.
 
-- [ ] **Step 3: Tick the backlog and mark the spec implemented**
+- [x] **Step 3: Tick the backlog and mark the spec implemented**
 
 Change `docs/rewrite/TASKS.md:61` from `- [ ] **INV-13 P1**` to `- [x] **INV-13 P1**`. Add `Status: implemented.` under the title of the design spec. Tick every completed checkbox in this plan file.
 
-- [ ] **Step 4: Commit and push the bookkeeping, then watch CI**
+- [x] **Step 4: Commit and push the bookkeeping, then watch CI**
 
 ```bash
 git add docs/rewrite/TASKS.md docs/superpowers/specs/2026-12-14-theme-motion-presets-design.md docs/superpowers/plans/2026-12-14-theme-motion-presets.md
@@ -690,6 +690,6 @@ Find the `Rewrite CI` run for the new head with `gh run list --commit HEAD --lim
 
 Expected: `conclusion: success`. Report both the implementation CI run and the bookkeeping CI run.
 
-- [ ] **Step 5: Final review and closeout**
+- [x] **Step 5: Final review and closeout**
 
 Run the fresh whole-branch reviewer as required by `executing-plans`, fix Critical/Important findings test-first, ledger deferred minors and rulings, delete the plan workspace, and report commits, gate counts, CI URLs, deferred minors, and rulings.

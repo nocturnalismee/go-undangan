@@ -1,5 +1,7 @@
 # Theme motion presets design
 
+Status: implemented.
+
 ## Intent
 
 INV-13 connects allowlisted motion presets declared in `theme.json` to the shared Anime.js adapter. It is the plumbing slice, not the visual slice: no catalog theme declares a preset yet, so the Purnama Pesisir invitation must look and behave exactly as it does today. INV-14 will apply a real timeline/ornament preset to the theme.
