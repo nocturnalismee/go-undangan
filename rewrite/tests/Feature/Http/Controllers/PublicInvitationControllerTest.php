@@ -251,7 +251,57 @@ class PublicInvitationControllerTest extends TestCase
             ->assertSee('Budi Santoso')
             ->assertDontSee('081234567890')
             ->assertDontSee('Tamu VIP')
-            ->assertDontSee($token, false);
+            ->assertDontSee($token, false)
+            ->assertDontSee('guest_token', false);
+    }
+
+    public function test_cross_invitation_token_never_attaches_a_guest_to_an_rsvp(): void
+    {
+        $firstInvitation = $this->invitation();
+        $firstGuest = $this->guest($firstInvitation);
+        [, $token] = $this->issueLink($firstGuest);
+        $secondInvitation = $this->invitation();
+
+        $this->get(route('invitation.show', [
+            'slug' => $secondInvitation->slug,
+            'g' => $token,
+        ]))
+            ->assertOk()
+            ->assertDontSee('Kepada Yth. Budi Santoso')
+            ->assertSessionMissing('invitation_guest.'.$secondInvitation->getKey());
+
+        $this->post(route('invitation.rsvp', ['slug' => $secondInvitation->slug]), [
+            'name' => 'Budi Santoso',
+            'phone' => '081234567890',
+            'attendance' => 'hadir',
+        ])->assertRedirect();
+
+        $rsvp = InvitationRsvp::query()->where('invitation_id', $secondInvitation->getKey())->sole();
+
+        $this->assertNull($rsvp->guest_id);
+        $this->assertDatabaseMissing('invitation_rsvps', ['guest_id' => $firstGuest->getKey()]);
+        $this->assertSame(0, $firstGuest->fresh()?->open_count);
+    }
+
+    public function test_personal_link_session_is_scoped_to_its_own_invitation(): void
+    {
+        $firstInvitation = $this->invitation();
+        $firstGuest = $this->guest($firstInvitation);
+        [$url] = $this->issueLink($firstGuest);
+        $secondInvitation = $this->invitation();
+
+        $this->get($url)->assertOk();
+
+        $this->post(route('invitation.rsvp', ['slug' => $secondInvitation->slug]), [
+            'name' => 'Budi Santoso',
+            'phone' => '081234567890',
+            'attendance' => 'hadir',
+        ])->assertRedirect();
+
+        $rsvp = InvitationRsvp::query()->where('invitation_id', $secondInvitation->getKey())->sole();
+
+        $this->assertNull($rsvp->guest_id);
+        $this->assertDatabaseMissing('invitation_rsvps', ['guest_id' => $firstGuest->getKey()]);
     }
 
     public function test_guest_name_is_escaped_in_the_greeting(): void
